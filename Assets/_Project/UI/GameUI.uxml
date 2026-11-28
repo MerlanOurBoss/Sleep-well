@@ -1,0 +1,91 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="GameUI.uss" />
+    <ui:VisualElement name="root" class="root" picking-mode="Ignore">
+        <ui:VisualElement name="effects" class="layer" picking-mode="Ignore" />
+        <ui:VisualElement name="safeArea" class="layer" picking-mode="Ignore">
+
+            <ui:VisualElement name="hud" class="screen hud screen--hidden" picking-mode="Ignore">
+                <ui:VisualElement class="hud-top" picking-mode="Ignore">
+                    <ui:Button name="pauseButton" class="icon-button" text="II" focusable="false" />
+                    <ui:Label name="deprivedLabel" class="badge hidden" picking-mode="Ignore" />
+                    <ui:Label name="multiplierLabel" class="multiplier multiplier--off" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="barsPanel" class="bars hidden" picking-mode="Ignore">
+                    <ui:VisualElement class="bar-row" picking-mode="Ignore">
+                        <ui:Label name="barSleep" class="bar-label" picking-mode="Ignore" />
+                        <ui:VisualElement class="bar-track" picking-mode="Ignore">
+                            <ui:VisualElement name="sleepFill" class="bar-fill bar-fill--sleep" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="bar-row" picking-mode="Ignore">
+                        <ui:Label name="barPulse" class="bar-label" picking-mode="Ignore" />
+                        <ui:VisualElement class="bar-track" picking-mode="Ignore">
+                            <ui:VisualElement name="pulseFill" class="bar-fill bar-fill--pulse" picking-mode="Ignore" />
+                            <ui:VisualElement name="pulseMark" class="bar-mark" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="bar-row" picking-mode="Ignore">
+                        <ui:Label name="barDrowsiness" class="bar-label" picking-mode="Ignore" />
+                        <ui:VisualElement class="bar-track" picking-mode="Ignore">
+                            <ui:VisualElement name="drowsinessFill" class="bar-fill bar-fill--drowsiness" picking-mode="Ignore" />
+                            <ui:VisualElement name="drowsinessMark" class="bar-mark" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:Label name="barsInfo" class="bar-info" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="hud-spacer" picking-mode="Ignore" />
+                <ui:Label name="paralysisPrompt" class="prompt hidden" picking-mode="Ignore" />
+                <ui:Label name="hintLabel" class="hint" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="titleScreen" class="screen menu menu--title screen--hidden">
+                <ui:Label name="gameTitle" class="title" />
+                <ui:Label name="titleHint" class="subtitle" />
+                <ui:Button name="startButton" class="menu-button" />
+                <ui:Button name="headphonesButton" class="menu-button" />
+                <ui:Button name="settingsButton" class="menu-button" />
+                <ui:Button name="quitButton" class="menu-button" />
+                <ui:Label name="recordLabel" class="caption" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="pauseScreen" class="screen menu screen--hidden">
+                <ui:Label name="pauseTitle" class="heading" />
+                <ui:Button name="resumeButton" class="menu-button" />
+                <ui:Button name="pauseSettingsButton" class="menu-button" />
+                <ui:Button name="pauseMenuButton" class="menu-button" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="settingsScreen" class="screen menu screen--hidden">
+                <ui:Label name="settingsTitle" class="heading" />
+                <ui:ScrollView name="settingsList" class="settings-list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden">
+                    <ui:Slider name="masterSlider" class="setting" low-value="0" high-value="1" />
+                    <ui:Slider name="playerSlider" class="setting" low-value="0" high-value="1" />
+                    <ui:Slider name="monsterSlider" class="setting" low-value="0" high-value="1" />
+                    <ui:Slider name="roomSlider" class="setting" low-value="0" high-value="1" />
+                    <ui:Toggle name="barsToggle" class="setting" />
+                    <ui:Toggle name="hintsToggle" class="setting" />
+                    <ui:Toggle name="vibrationToggle" class="setting" />
+                </ui:ScrollView>
+                <ui:Button name="textSizeButton" class="menu-button" />
+                <ui:Button name="backButton" class="menu-button" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="morningScreen" class="screen menu menu--morning screen--hidden">
+                <ui:Label name="morningTitle" class="heading" />
+                <ui:Label name="morningStats" class="stats" />
+                <ui:Button name="nextNightButton" class="menu-button" />
+                <ui:Button name="morningMenuButton" class="menu-button" />
+                <ui:Label name="morningRecord" class="caption" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="gameOverScreen" class="screen menu menu--dark screen--hidden">
+                <ui:Label name="gameOverTitle" class="heading" />
+                <ui:Label name="gameOverStats" class="stats" />
+                <ui:Button name="retryButton" class="menu-button" />
+                <ui:Button name="gameOverMenuButton" class="menu-button" />
+                <ui:Label name="gameOverRecord" class="caption" />
+            </ui:VisualElement>
+
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

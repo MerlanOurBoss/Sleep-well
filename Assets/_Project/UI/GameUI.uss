@@ -1,0 +1,494 @@
+:root {
+    --text: #EDEBE6;
+    --text-dim: rgba(237, 235, 230, 0.8);
+    --text-dark: #1D1E25;
+    --accent: #6FE08A;
+    --accent-dim: rgba(111, 224, 138, 0.2);
+    --warm: #F2C57C;
+    --panel: rgba(8, 8, 14, 0.86);
+    --line: rgba(255, 255, 255, 0.18);
+    --space-sm: 12px;
+    --space-md: 24px;
+    --space-lg: 48px;
+}
+
+.unity-ui-document__root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.root {
+    flex-grow: 1;
+    color: var(--text);
+    -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/RobotoRegular.asset?fileID=11400000&guid=19be3a47ad1df574893855b5d7a6c9e1&type=2#RobotoRegular");
+}
+
+.layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* ---------- экраны и стек ---------- */
+
+.screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    opacity: 0;
+    transition-duration: 0.3s;
+}
+
+.screen--shown {
+    opacity: 1;
+}
+
+.screen--hidden {
+    display: none;
+}
+
+.menu {
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-lg);
+    background-color: var(--panel);
+}
+
+.menu--title {
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.menu--morning {
+    background-color: rgba(255, 232, 190, 0.94);
+    color: var(--text-dark);
+}
+
+.menu--dark {
+    background-color: rgba(0, 0, 0, 0.92);
+}
+
+.menu--dawn {
+    background-color: rgba(158, 163, 178, 0.96);
+    color: var(--text-dark);
+}
+
+.title {
+    flex-shrink: 0;
+    font-size: 120px;
+    -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/RobotoBold.asset?fileID=11400000&guid=caeb146e6392bd445ada85c96bd9c414&type=2#RobotoBold");
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin-bottom: var(--space-sm);
+}
+
+.heading {
+    flex-shrink: 0;
+    font-size: 72px;
+    -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/RobotoBold.asset?fileID=11400000&guid=caeb146e6392bd445ada85c96bd9c414&type=2#RobotoBold");
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin-bottom: var(--space-md);
+}
+
+.subtitle {
+    font-size: 34px;
+    color: var(--text-dim);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin-bottom: var(--space-lg);
+}
+
+.stats {
+    font-size: 40px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin-bottom: var(--space-lg);
+}
+
+.caption {
+    font-size: 30px;
+    color: var(--text-dim);
+    -unity-text-align: middle-center;
+    margin-top: var(--space-md);
+}
+
+.menu--morning > .caption,
+.menu--dawn > .caption {
+    color: rgba(29, 30, 37, 0.75);
+}
+
+/* ---------- кнопки: наведение и фокус выглядят по-разному ---------- */
+
+.menu-button {
+    flex-shrink: 0;
+    min-width: 560px;
+    margin-top: var(--space-sm);
+    padding: 18px 48px;
+    font-size: 44px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    color: var(--text);
+    background-color: rgba(255, 255, 255, 0.07);
+    border-width: 3px;
+    border-color: var(--line);
+    border-radius: 10px;
+    transition-duration: 0.15s;
+}
+
+.menu-button:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.menu-button:focus {
+    border-color: var(--accent);
+    background-color: var(--accent-dim);
+    -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/RobotoBold.asset?fileID=11400000&guid=caeb146e6392bd445ada85c96bd9c414&type=2#RobotoBold");
+}
+
+.menu-button:active {
+    scale: 0.97 0.97;
+}
+
+.menu--morning > .menu-button,
+.menu--dawn > .menu-button {
+    color: var(--text-dark);
+    background-color: rgba(0, 0, 0, 0.08);
+    border-color: rgba(0, 0, 0, 0.25);
+}
+
+.menu--morning > .menu-button:focus,
+.menu--dawn > .menu-button:focus {
+    border-color: #1F7A3A;
+    background-color: rgba(31, 122, 58, 0.18);
+}
+
+/* ---------- настройки: ползунки и переключатели без встроенной темы ---------- */
+
+.settings-list {
+    width: 1100px;
+    max-width: 100%;
+    flex-shrink: 1;
+    overflow: hidden;
+}
+
+/* тема пустая — обрезку окна прокрутки задаём сами, иначе при крупном тексте список вылезает под кнопки */
+.settings-list .unity-scroll-view__content-viewport {
+    flex-shrink: 1;
+    overflow: hidden;
+}
+
+.settings-list .unity-scroll-view__content-container {
+    flex-shrink: 0;
+    padding-bottom: var(--space-sm);
+}
+
+.setting {
+    flex-shrink: 0;   /* в UI Toolkit по умолчанию 1: при крупном тексте строки сжимались и налезали друг на друга */
+    flex-direction: row;
+    align-items: center;
+    margin-top: var(--space-sm);
+    padding: 10px 20px;
+    border-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 10px;
+}
+
+.setting:focus {
+    border-color: var(--accent);
+    background-color: var(--accent-dim);
+}
+
+.setting .unity-base-field__label {
+    font-size: 34px;
+    color: var(--text);
+    width: 480px;
+    white-space: normal;
+}
+
+.setting .unity-base-slider__input {
+    flex-grow: 1;
+}
+
+.setting .unity-base-slider__drag-container {
+    flex-grow: 1;
+    height: 44px;
+}
+
+.setting .unity-base-slider__tracker {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 18px;
+    height: 8px;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.25);
+}
+
+.setting .unity-base-slider__dragger {
+    position: absolute;
+    top: 6px;
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    background-color: var(--text);
+}
+
+.setting:focus .unity-base-slider__dragger {
+    background-color: var(--accent);
+}
+
+.setting .unity-toggle__input {
+    flex-grow: 1;
+    justify-content: flex-end;
+}
+
+.setting .unity-toggle__checkmark {
+    width: 40px;
+    height: 40px;
+    border-width: 3px;
+    border-color: var(--text-dim);
+    border-radius: 8px;
+}
+
+.setting.unity-toggle:checked .unity-toggle__checkmark {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+/* ---------- HUD ---------- */
+
+.hud {
+    padding: var(--space-md);
+}
+
+.hud-top {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.icon-button {
+    width: 96px;
+    height: 96px;
+    font-size: 40px;
+    -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/RobotoBold.asset?fileID=11400000&guid=caeb146e6392bd445ada85c96bd9c414&type=2#RobotoBold");
+    -unity-text-align: middle-center;
+    color: var(--text);
+    background-color: rgba(0, 0, 0, 0.35);
+    border-width: 2px;
+    border-color: var(--line);
+    border-radius: 48px;
+}
+
+.icon-button:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.multiplier {
+    font-size: 96px;
+    -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/RobotoBold.asset?fileID=11400000&guid=caeb146e6392bd445ada85c96bd9c414&type=2#RobotoBold");
+    color: rgba(255, 255, 255, 0.6);
+    transition-duration: 0.25s;
+}
+
+.multiplier--hot {
+    color: var(--warm);
+    scale: 1.15 1.15;
+}
+
+.multiplier--off {
+    opacity: 0;
+}
+
+/* «Недосып» — по центру сверху, приглушённо-красный: ночь после ночи без сна */
+.badge {
+    position: absolute;
+    left: 50%;
+    top: 24px;
+    translate: -50% 0;
+    padding: 6px 20px;
+    border-radius: 8px;
+    font-size: 30px;
+    color: rgb(255, 170, 160);
+    background-color: rgba(90, 10, 10, 0.55);
+}
+
+.text-x15 .badge { font-size: 45px; }
+.text-x2 .badge { font-size: 60px; }
+
+.hud-spacer {
+    flex-grow: 1;
+}
+
+.prompt {
+    align-self: center;
+    font-size: 44px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    padding: 16px 32px;
+    margin-bottom: var(--space-md);
+    border-radius: 10px;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.hint {
+    align-self: center;
+    max-width: 1500px;
+    font-size: 28px;
+    color: var(--text-dim);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    padding: 12px 24px;
+    border-radius: 10px;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.hidden {
+    display: none;
+}
+
+/* шкалы — режим доступности */
+.bars {
+    width: 560px;
+    margin-top: var(--space-md);
+    padding: 16px 20px;
+    border-radius: 10px;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.bar-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.bar-label {
+    font-size: 28px;
+    width: 220px;
+}
+
+.bar-info {
+    font-size: 28px;
+    color: var(--text-dim);
+    white-space: normal;
+}
+
+.bar-track {
+    flex-grow: 1;
+    height: 18px;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 4px;
+}
+
+.bar-fill--sleep {
+    background-color: #4FC768;
+}
+
+.bar-fill--pulse {
+    background-color: #E05A4F;
+}
+
+.bar-fill--drowsiness {
+    background-color: #9A5CE6;
+}
+
+.bar-mark {
+    position: absolute;
+    top: -4px;
+    width: 4px;
+    height: 26px;
+    background-color: #F5D44A;
+}
+
+/* ---------- размер текста до 200 % ---------- */
+
+.text-x15 .menu-button { font-size: 60px; }
+.text-x15 .setting .unity-base-field__label { font-size: 48px; width: 540px; }
+.text-x15 .subtitle { font-size: 48px; }
+.text-x15 .stats { font-size: 56px; }
+.text-x15 .caption { font-size: 42px; }
+.text-x15 .prompt { font-size: 60px; }
+.text-x15 .hint { font-size: 42px; }
+.text-x15 .bar-label { font-size: 40px; }
+.text-x15 .bar-info { font-size: 40px; }
+
+/* при крупном тексте ползунок уходит под подпись, иначе на узком экране от него остаётся огрызок */
+.text-x15 .setting.unity-slider,
+.text-x2 .setting.unity-slider {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.text-x15 .setting.unity-slider .unity-base-field__label,
+.text-x2 .setting.unity-slider .unity-base-field__label {
+    width: auto;
+}
+
+.text-x15 .setting.unity-slider .unity-base-slider__input,
+.text-x2 .setting.unity-slider .unity-base-slider__input {
+    flex-grow: 0;
+}
+
+.text-x2 .menu-button { font-size: 80px; }
+.text-x2 .setting .unity-base-field__label { font-size: 64px; width: 600px; }
+.text-x2 .subtitle { font-size: 64px; }
+.text-x2 .stats { font-size: 72px; }
+.text-x2 .caption { font-size: 56px; }
+.text-x2 .prompt { font-size: 80px; }
+.text-x2 .hint { font-size: 56px; }
+.text-x2 .bar-label { font-size: 52px; }
+.text-x2 .bar-info { font-size: 52px; }
+
+/* ---------- слой экранных эффектов (меняется из ScreenEffects каждый кадр) ---------- */
+
+.fx-full {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.fx-image {
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.fx-blob {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.fx-lid {
+    position: absolute;
+    left: -5%;
+    width: 110%;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.fx-lid-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+}
+
+.fx-paralysis-tint {
+    background-color: rgba(38, 64, 178, 0.25);
+}
+
+.fx-grain {
+    background-repeat: repeat repeat;
+    background-size: 256px 256px;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.22);
+}

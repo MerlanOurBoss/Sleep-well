@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a661150ccd4351a439eb41ac8e855002, type: 3}
+  m_Name: SleepTuning
+  m_EditorClassIdentifier: Assembly-CSharp::SleepWell.SleepTuning
+  nightStartHour: 1
+  dawnHour: 6
+  nightLength: 90
+  sleepGainClosed: 5
+  sleepLossOpen: 1.5
+  sleepLossOpenNight10: 3
+  sleepWarmup: 3
+  restPulse: 70
+  deathPulse: 180
+  pulseRise: 4
+  pulseRiseAccel: 0.5
+  pulseRisePerNight: 0.3
+  pulseFallOpen: 10
+  smoothOpenDelay: 1
+  drowsGain: 6
+  drowsLoss: 3
+  dangerDrowsiness: 60
+  paralysisChanceAtDanger: 0.3
+  paralysisChancePer10: 0.15
+  paralysisTime: 3
+  paralysisTapsNeeded: 4
+  paralysisPulseRise: 4
+  beatHitWindow: 0.12
+  paralysisSleepCost: 15
+  legOutMin: 6
+  legOutMax: 10
+  legOutPulseBonus: 2
+  legTouchDelay: 5
+  legTouchPulse: 10
+  blanketFixSleepCost: 5
+  multStep: 0.5
+  multStepInterval: 2
+  multMax: 5
+  pointsPerSleepPercent: 10
+  asleepPoints: 500
+  speedBonusMax: 500
+  speedBonusWindow: {x: 20, y: 60}
+  noParalysisBonus: 250
+  braveBonus: 200
+  edgePulse: 160
+  edgeBonus: 100
+  mouseJitterPx: 2
+  touchJitterPx: 4
+  smoothOpenSwipePx: 80
+  blanketSwipePx: 60
+  clockZone: 0.7
