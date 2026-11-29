@@ -11,7 +11,10 @@ namespace SleepWell
     // дрёма и пульс с самого начала выше, веки тяжёлые, бывают микросны (глаза закрываются сами, монстр подходит),
     // часы врут, мерещатся шаги и силуэты (Hallucinations, DigitalClock). Зато сон набирается быстрее, очки ×1.5
     // и бонус «На пределе». Вторая бессонная ночь подряд — «Ты не спал двое суток».
-    // Забегом управляет интерфейс (GameUI): BeginRun / NextNight / StopRun; до старта — Idle.
+    // Финал — ночь SleepTuning.finalNight (10): он не уходит, когда открываешь глаза, а стоит в тени и смотрит,
+    // пульс с открытыми глазами падает вдвое медленнее. Уснул — конец игры («Ты выспался»). Не уснул — финал повторится.
+    // Обучение — ночь 0 (BeginTutorial): смерти и паралича нет, рассвет не наступает, шаги ведёт Tutorial.
+    // Забегом управляет интерфейс (GameUI): BeginRun / BeginTutorial / ResumeRun / NextNight / StopRun; до старта — Idle.
     public class NightController : MonoBehaviour
     {
         [SerializeField] SleepTuning tuning;
@@ -38,6 +41,12 @@ namespace SleepWell
         public bool SleepDeprived { get; private set; }
         /// <summary>Утро пришло, а игрок так и не уснул (следующая ночь будет с недосыпом).</summary>
         public bool Sleepless { get; private set; }
+        /// <summary>Обучающая ночь (ночь 0): смерти и паралича нет, рассвет не наступает.</summary>
+        public bool Tutorial { get; private set; }
+        /// <summary>Последняя ночь забега: уснёшь — конец игры.</summary>
+        public bool FinalNight => !Tutorial && Night >= tuning.finalNight;
+        /// <summary>Уснул в финальную ночь — игра пройдена (утро особое).</summary>
+        public bool Completed => FinalNight && State == NightState.Morning && !Sleepless;
 
         /// <summary>Глаза сомкнуты — монстр рядом: закрыл сам, плавно открываешь или провалился в микросон.</summary>
         public bool EyesShut => State == NightState.EyesClosed || State == NightState.Opening || State == NightState.Microsleep;
@@ -52,13 +61,14 @@ namespace SleepWell
 
         public event Action Beat, EyesClosed, EyesOpened, LegWentOut, LegTouched, BlanketFixed;
         public event Action ParalysisStarted, ParalysisEscaped, Woke, Died;
+        /// <summary>Началась ночь (новая, следующая, продолженная или обучение) — сцена готовит комнату.</summary>
+        public event Action NightStarted;
         // Для HUD — без опроса каждый кадр (gamedev:game-ui-ux, «Drive the HUD from events»).
         public event Action<NightState> StateChanged;
         public event Action<float> MultiplierChanged;
         public event Action<int> ParalysisHitsChanged;
 
-        float legTimer, legOutTime, openingTimer, beatPhase, lastBeatTime, microsleepTimer;
-        int beatIndex, lastHitBeat;
+        float legTimer, legOutTime, openingTimer, beatPhase, microsleepTimer;
         bool legTouched, waitRelease, hadParalysis, fixedBlanket, closedOnEdge;
 
         void Start()
@@ -72,15 +82,45 @@ namespace SleepWell
         {
             Night = 1;
             Score = 0;
-            SleepDeprived = Sleepless = false;
+            SleepDeprived = Sleepless = Tutorial = false;
             StartNight();
+        }
+
+        /// <summary>Обучающая ночь 0; после неё — ночь 1 с нулевым счётом.</summary>
+        public void BeginTutorial()
+        {
+            Night = 0;
+            Score = 0;
+            SleepDeprived = Sleepless = false;
+            Tutorial = true;
+            StartNight();
+            legTimer = float.MaxValue;   // нога вылезет, когда до неё дойдёт обучение (ForceLegOut)
+        }
+
+        /// <summary>Продолжить сохранённый забег с начала ночи n.</summary>
+        public void ResumeRun(int n, float score, bool deprived)
+        {
+            Night = Mathf.Max(1, n);
+            Score = score;
+            SleepDeprived = deprived;
+            Sleepless = Tutorial = false;
+            StartNight();
+        }
+
+        /// <summary>Обучение: нога высовывается сейчас.</summary>
+        public void ForceLegOut()
+        {
+            if (LegOut) return;
+            legTimer = 0f;
+            TickLeg(0f);
         }
 
         /// <summary>Следующая ночь после утра.</summary>
         public void NextNight()
         {
-            Night++;
-            SleepDeprived = Sleepless;
+            if (Tutorial) { Tutorial = false; Night = 1; Score = 0; SleepDeprived = false; }
+            else if (FinalNight && Sleepless) SleepDeprived = true;   // финал надо проспать: та же ночь, но уже с недосыпом
+            else { Night++; SleepDeprived = Sleepless; }
             Sleepless = false;
             StartNight();
         }
@@ -88,7 +128,7 @@ namespace SleepWell
         /// <summary>Выйти в меню: всё замирает до следующего BeginRun.</summary>
         public void StopRun()
         {
-            SleepDeprived = Sleepless = false;
+            SleepDeprived = Sleepless = Tutorial = false;
             Pulse = RestPulse;
             SetMultiplier(1f);
             LegOut = false;
@@ -102,12 +142,14 @@ namespace SleepWell
             Sleep = NightTime = ClosedTime = NightScore = 0;
             Drowsiness = DrowsinessFloor;
             Pulse = RestPulse;
+            ExtraPulseRise = 0;
             ScheduleMicrosleep();
             SetMultiplier(1f);
             LegOut = false;
             hadParalysis = fixedBlanket = closedOnEdge = false;
             waitRelease = true;
             ScheduleLeg();
+            NightStarted?.Invoke();
         }
 
         void Update()
@@ -121,8 +163,9 @@ namespace SleepWell
             switch (State)
             {
                 case NightState.EyesOpen:
-                    NightTime += dt;
-                    Pulse = Mathf.Max(RestPulse, Pulse - tuning.pulseFallOpen * dt);
+                    if (!Tutorial) NightTime += dt;
+                    // в финал он стоит в тени и смотрит — сердце и с открытыми глазами успокаивается медленно
+                    Pulse = Mathf.Max(RestPulse, Pulse - tuning.pulseFallOpen * (FinalNight ? tuning.finalPulseFall : 1f) * dt);
                     Sleep = Mathf.Max(0, Sleep - SleepLossOpen * dt);
                     Drowsiness = Mathf.Max(DrowsinessFloor, Drowsiness - tuning.drowsLoss * dt);
                     TickLeg(dt);
@@ -181,10 +224,10 @@ namespace SleepWell
 
                 case NightState.Paralysis:
                     NightTime += dt;
-                    Pulse += tuning.paralysisPulseRise * dt;
+                    Pulse += tuning.paralysisRise * dt;
                     ParalysisTimeLeft -= dt;
-                    if (input.Tap) TryParalysisHit();
-                    if (ParalysisHits >= tuning.paralysisTapsNeeded) EscapeParalysis();
+                    TickBreath(dt);
+                    if (ParalysisHits >= tuning.paralysisBreaths) EscapeParalysis();
                     else if (Pulse >= tuning.deathPulse) Die(DeathCause.HeartAttack);
                     else if (ParalysisTimeLeft <= 0) Die(DeathCause.Paralysis);
                     break;
@@ -192,15 +235,26 @@ namespace SleepWell
             }
 
             bool awake = State != NightState.Morning && State != NightState.Dead;
-            if (awake && NightTime >= tuning.nightLength)
+            if (awake && !Tutorial && NightTime >= tuning.nightLength)
             {
                 if (SleepDeprived) Die(DeathCause.NoSleep);   // вторая ночь без сна подряд
                 else SleeplessMorning();
             }
         }
 
+        /// <summary>Прибавка к росту пульса с закрытыми глазами от событий ночи (например, погас свет в коридоре).</summary>
+        public float ExtraPulseRise { get; set; }
+
+        /// <summary>Испуг: сердце ёкает (монстр рванулся, стук в шкафу, зовут по имени).</summary>
+        public void Scare(float bpm)
+        {
+            if (State == NightState.Idle || State == NightState.Morning || State == NightState.Dead) return;
+            Pulse += bpm;
+        }
+
         float PulseRise =>
-            tuning.pulseRise
+            ExtraPulseRise
+            + tuning.pulseRise
             + tuning.pulseRisePerNight * (Night - 1)
             + tuning.pulseRiseAccel * ClosedTime
             + (LegOut ? tuning.legOutPulseBonus : 0);
@@ -208,14 +262,12 @@ namespace SleepWell
         float SleepLossOpen =>
             Mathf.Lerp(tuning.sleepLossOpen, tuning.sleepLossOpenNight10, (Night - 1) / 9f);
 
-        // Пульс задаёт часы сердца: от них звучит сердцебиение и считается ритм в параличе.
+        // Пульс задаёт часы сердца: от них звучит сердцебиение.
         void TickHeart(float dt)
         {
             beatPhase += Pulse / 60f * dt;
             if (beatPhase < 1f) return;
             beatPhase -= 1f;
-            beatIndex++;
-            lastBeatTime = Time.time;
             Beat?.Invoke();
         }
 
@@ -287,7 +339,7 @@ namespace SleepWell
         void SharpOpen()
         {
             float d = Drowsiness, danger = tuning.dangerDrowsiness;
-            if (d >= danger)
+            if (d >= danger && !Tutorial)   // в обучении паралича нет
             {
                 float chance = d >= 100 ? 1f : tuning.paralysisChanceAtDanger + tuning.paralysisChancePer10 * (d - danger) / 10f;
                 if (UnityEngine.Random.value < chance) { StartParalysis(); return; }
@@ -300,25 +352,66 @@ namespace SleepWell
             SetMultiplier(1f);
             ParalysisHits = 0;
             ParalysisHitsChanged?.Invoke(0);
-            ParalysisTimeLeft = tuning.paralysisTime;
-            lastHitBeat = -1;
+            ParalysisTimeLeft = tuning.paralysisTimeLimit;
+            BreathTime = -BreathLeadIn;
+            breathSync = breathCounted = 0f;
+            BreathInSync = true;
             hadParalysis = true;
             SetState(NightState.Paralysis);
             ParalysisStarted?.Invoke();
         }
 
-        void TryParalysisHit()
+        // ------------------------------------------------------------------ дыхание в параличе
+        // Вырваться — дышать ровно, как советуют при настоящем сонном параличе: держать (пробел, палец) — вдох,
+        // отпустить — выдох, в такт подсказке (кольцо в GameUI, звук своего дыхания в SleepAudio). Каждый вдох-выдох
+        // оценивается целиком: совпал на breathSyncNeeded — ровный (минус пульс, плюс к выходу), иначе — сбился
+        // (пульс подскакивает). Долбить кнопку или держать её всё время — совпадение около половины, не засчитается.
+
+        /// <summary>Пауза перед первым вдохом: успеть понять, что происходит.</summary>
+        public const float BreathLeadIn = 1f;
+        /// <summary>Время в текущем вдохе-выдохе; меньше нуля — ещё пауза перед первым вдохом.</summary>
+        public float BreathTime { get; private set; }
+        /// <summary>Сейчас по подсказке вдох (держать), иначе выдох (отпустить).</summary>
+        public bool BreathInhale => BreathTime >= 0f && BreathTime < tuning.breathIn;
+        /// <summary>Игрок сейчас дышит в такт.</summary>
+        public bool BreathInSync { get; private set; }
+        /// <summary>Начался вдох — сигнал звуку дыхания.</summary>
+        public event Action BreathStarted;
+        /// <summary>Вдох-выдох оценён: true — ровный.</summary>
+        public event Action<bool> BreathGraded;
+
+        float breathSync, breathCounted;
+
+        void TickBreath(float dt)
         {
-            float period = 60f / Pulse;
-            float since = Time.time - lastBeatTime;
-            bool nextBeat = since > period * 0.5f;
-            float distance = nextBeat ? period - since : since;
-            int target = nextBeat ? beatIndex + 1 : beatIndex;
-            // Промах не сбрасывает счёт — просто тратит время.
-            if (distance > tuning.beatHitWindow || target == lastHitBeat) return;
-            lastHitBeat = target;
-            ParalysisHits++;
+            float before = BreathTime;
+            BreathTime += dt;
+            if (BreathTime < 0f) return;
+            if (before < 0f) BreathStarted?.Invoke();
+
+            bool inhale = BreathInhale;
+            float sinceSwitch = inhale ? BreathTime : BreathTime - tuning.breathIn;
+            BreathInSync = input.BreathHeld == inhale;
+            if (sinceSwitch > tuning.breathGrace)
+            {
+                breathCounted += dt;
+                if (BreathInSync) breathSync += dt;
+            }
+
+            float period = tuning.breathIn + tuning.breathOut;
+            if (BreathTime < period) return;
+            bool good = breathCounted > 0f && breathSync >= tuning.breathSyncNeeded * breathCounted;
+            if (good)
+            {
+                ParalysisHits++;
+                Pulse = Mathf.Max(RestPulse, Pulse - tuning.breathGoodPulse);
+            }
+            else Pulse += tuning.breathBadPulse;
             ParalysisHitsChanged?.Invoke(ParalysisHits);
+            BreathGraded?.Invoke(good);
+            BreathTime -= period;
+            breathSync = breathCounted = 0f;
+            if (ParalysisHits < tuning.paralysisBreaths) BreathStarted?.Invoke();
         }
 
         void EscapeParalysis()
@@ -353,6 +446,8 @@ namespace SleepWell
 
         void Die(DeathCause cause)
         {
+            if (Tutorial) { Pulse = tuning.deathPulse - 25f; return; }   // в обучении сердце выдерживает
+
             Death = cause;
             SetState(NightState.Dead);
             Died?.Invoke();

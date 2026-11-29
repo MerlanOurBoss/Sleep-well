@@ -52,13 +52,19 @@ namespace SleepWell
         {
             if (!night.SleepDeprived || phantom == null || phantomCooldown > 0f || phantomSpots.Length == 0) return;
             if (Random.value >= night.Tuning.phantomChance) return;
-            Vector3 at = phantomSpots[Random.Range(0, phantomSpots.Length)];
+            ShowPhantom(phantomSpots[Random.Range(0, phantomSpots.Length)], Random.Range(0.7f, 1.5f));
+            phantomCooldown = 15f;
+        }
+
+        /// <summary>Показать силуэт в точке (ступни), лицом к подушке. Пропадёт сам, если моргнуть или посмотреть на часы.</summary>
+        public void ShowPhantom(Vector3 at, float seconds)
+        {
+            if (phantom == null) return;
             Vector3 look = headPoint - at;
             look.y = 0f;
             phantom.transform.SetPositionAndRotation(at, Quaternion.LookRotation(look));
             phantom.SetActive(true);
-            phantomLeft = Random.Range(0.7f, 1.5f);
-            phantomCooldown = 15f;
+            phantomLeft = seconds;
         }
 
         void Update()

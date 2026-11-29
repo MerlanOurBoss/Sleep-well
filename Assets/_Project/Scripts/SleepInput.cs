@@ -7,6 +7,7 @@ namespace SleepWell
     //     Зажать кнопку мыши в правой части экрана или C — смотреть на часы, пока держишь.
     // Телефон: держать палец не сдвигая, сдвинуть вверх и отпустить — плавно, свайп вторым пальцем вниз — одеяло.
     //     Держать палец в правой части экрана — смотреть на часы; такое касание глаза не закрывает.
+    // Сонный паралич: держать (пробел, палец где угодно) — вдох, отпустить — выдох.
     public class SleepInput : MonoBehaviour
     {
         [SerializeField] SleepTuning tuning;
@@ -19,6 +20,8 @@ namespace SleepWell
         public bool Tap { get; private set; }
         /// <summary>Зажаты C, кнопка мыши или палец, нажатые в зоне часов (правая часть экрана) — смотреть на часы, пока держишь.</summary>
         public bool ClockHeld { get; private set; }
+        /// <summary>Вдох в сонном параличе: пробел или палец где угодно, кроме кнопок интерфейса (часы в параличе не нужны).</summary>
+        public bool BreathHeld { get; private set; }
 
         /// <summary>Есть ли под точкой экрана кнопка или ползунок интерфейса (задаёт GameUI). Такие нажатия — интерфейсу, не игре.</summary>
         public static System.Func<Vector2, bool> PointerOverUi;
@@ -96,6 +99,7 @@ namespace SleepWell
             }
 
             Held = held;
+            BreathHeld = (kb != null && kb.spaceKey.isPressed) || (ts != null && ts.primaryTouch.press.isPressed && !touchForUi);
         }
     }
 }

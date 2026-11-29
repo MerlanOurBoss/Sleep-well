@@ -23,8 +23,46 @@ namespace SleepWell
         public static int BestScore { get => PlayerPrefs.GetInt(Prefix + "BestScore", 0); set => PlayerPrefs.SetInt(Prefix + "BestScore", value); }
         public static int BestNights { get => PlayerPrefs.GetInt(Prefix + "BestNights", 0); set => PlayerPrefs.SetInt(Prefix + "BestNights", value); }
 
+        /// <summary>Обучение пройдено — «Лечь спать» сразу начинает ночь 1.</summary>
+        public static bool TutorialDone { get => GetBool("TutorialDone", false); set => SetBool("TutorialDone", value); }
+        /// <summary>Игра пройдена хоть раз (уснул в финальную ночь).</summary>
+        public static bool Completed { get => GetBool("Completed", false); set => SetBool("Completed", value); }
+
+        /// <summary>Язык интерфейса: «ru» или «en». По умолчанию — по языку системы.</summary>
+        public static string Language
+        {
+            get => PlayerPrefs.GetString(Prefix + "Language", SystemLanguage());
+            set { PlayerPrefs.SetString(Prefix + "Language", value); UiText.Language = value; }
+        }
+
+        static string SystemLanguage() => Application.systemLanguage is UnityEngine.SystemLanguage.Russian
+            or UnityEngine.SystemLanguage.Ukrainian or UnityEngine.SystemLanguage.Belarusian ? "ru" : "en";
+
+        // Сохранённый забег: продолжить можно с начала ночи, в которой остановился (свернул игру, вышел в меню).
+        /// <summary>Ночь сохранённого забега; 0 — сохранения нет.</summary>
+        public static int SavedNight => PlayerPrefs.GetInt(Prefix + "RunNight", 0);
+        public static float SavedScore => PlayerPrefs.GetFloat(Prefix + "RunScore", 0f);
+        public static bool SavedDeprived => GetBool("RunDeprived", false);
+
+        public static void SaveRun(int night, float score, bool deprived)
+        {
+            PlayerPrefs.SetInt(Prefix + "RunNight", night);
+            PlayerPrefs.SetFloat(Prefix + "RunScore", score);
+            SetBool("RunDeprived", deprived);
+            PlayerPrefs.Save();
+        }
+
+        public static void ClearRun()
+        {
+            PlayerPrefs.DeleteKey(Prefix + "RunNight");
+            PlayerPrefs.DeleteKey(Prefix + "RunScore");
+            PlayerPrefs.DeleteKey(Prefix + "RunDeprived");
+            PlayerPrefs.Save();
+        }
+
         public static void Apply()
         {
+            UiText.Language = Language;
             AudioBus.SetMaster(Master);
             AudioBus.SetSlider(Bus.Player, PlayerVolume);
             AudioBus.SetSlider(Bus.Monster, MonsterVolume);

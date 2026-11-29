@@ -34,6 +34,11 @@
                     <ui:Label name="barsInfo" class="bar-info" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:VisualElement class="hud-spacer" picking-mode="Ignore" />
+                <ui:VisualElement name="breathGuide" class="breath-guide hidden" picking-mode="Ignore">
+                    <ui:VisualElement name="breathRing" class="breath-ring" picking-mode="Ignore" />
+                    <ui:Label name="breathLabel" class="breath-label" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="tutorialLabel" class="prompt hidden" picking-mode="Ignore" />
                 <ui:Label name="paralysisPrompt" class="prompt hidden" picking-mode="Ignore" />
                 <ui:Label name="hintLabel" class="hint" picking-mode="Ignore" />
             </ui:VisualElement>
@@ -41,7 +46,9 @@
             <ui:VisualElement name="titleScreen" class="screen menu menu--title screen--hidden">
                 <ui:Label name="gameTitle" class="title" />
                 <ui:Label name="titleHint" class="subtitle" />
+                <ui:Button name="continueButton" class="menu-button hidden" />
                 <ui:Button name="startButton" class="menu-button" />
+                <ui:Button name="tutorialButton" class="menu-button" />
                 <ui:Button name="headphonesButton" class="menu-button" />
                 <ui:Button name="settingsButton" class="menu-button" />
                 <ui:Button name="quitButton" class="menu-button" />
@@ -66,6 +73,7 @@
                     <ui:Toggle name="hintsToggle" class="setting" />
                     <ui:Toggle name="vibrationToggle" class="setting" />
                 </ui:ScrollView>
+                <ui:Button name="languageButton" class="menu-button" />
                 <ui:Button name="textSizeButton" class="menu-button" />
                 <ui:Button name="backButton" class="menu-button" />
             </ui:VisualElement>
@@ -76,6 +84,15 @@
                 <ui:Button name="nextNightButton" class="menu-button" />
                 <ui:Button name="morningMenuButton" class="menu-button" />
                 <ui:Label name="morningRecord" class="caption" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="endingScreen" class="screen menu menu--morning screen--hidden">
+                <ui:Label name="endingTitle" class="heading" />
+                <ui:Label name="endingText" class="stats ending-text" />
+                <ui:Label name="endingStats" class="stats" />
+                <ui:Button name="endingRetryButton" class="menu-button" />
+                <ui:Button name="endingMenuButton" class="menu-button" />
+                <ui:Label name="endingCredits" class="caption" />
             </ui:VisualElement>
 
             <ui:VisualElement name="gameOverScreen" class="screen menu menu--dark screen--hidden">

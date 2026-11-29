@@ -98,6 +98,7 @@
 }
 
 .subtitle {
+    flex-shrink: 0;
     font-size: 34px;
     color: var(--text-dim);
     -unity-text-align: middle-center;
@@ -323,6 +324,45 @@
 .text-x15 .badge { font-size: 45px; }
 .text-x2 .badge { font-size: 60px; }
 
+/* паралич: кольцо дыхания — растёт на вдохе, сжимается на выдохе; красное, пока дышишь не в такт.
+   Размер кольца меняет GameUI (scale), подпись — рядом, а не внутри, чтобы не мельчала */
+.breath-guide {
+    position: absolute;
+    left: 50%;
+    top: 20%;               /* у потолка: ниже, у изножья и у кровати, стоит он */
+    width: 240px;
+    height: 240px;
+    translate: -50% -50%;
+    align-items: center;
+    justify-content: center;
+}
+
+.breath-ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 120px;
+    border-width: 6px;
+    border-color: rgba(215, 230, 255, 0.9);
+    background-color: rgba(0, 0, 0, 0.25);
+}
+
+.breath-ring--off {
+    border-color: rgba(255, 95, 85, 0.95);
+    background-color: rgba(255, 60, 50, 0.12);
+}
+
+.breath-label {
+    font-size: 40px;
+    -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/RobotoBold.asset?fileID=11400000&guid=caeb146e6392bd445ada85c96bd9c414&type=2#RobotoBold");
+    -unity-text-align: middle-center;
+}
+
+.text-x15 .breath-label { font-size: 60px; }
+.text-x2 .breath-label { font-size: 80px; }
+
 .hud-spacer {
     flex-grow: 1;
 }
@@ -441,7 +481,17 @@
     flex-grow: 0;
 }
 
-.text-x2 .menu-button { font-size: 80px; }
+.text-x2 .menu-button { font-size: 80px; padding-top: 6px; padding-bottom: 6px; }   /* на титуле 6 кнопок — иначе 200 % не влезает в 720p */
+.text-x2 .menu--title .title { font-size: 84px; margin-bottom: 0; }
+.text-x2 .menu--title .subtitle { margin-bottom: var(--space-sm); }
+.text-x2 .menu--title .menu-button { margin-top: 6px; }
+.text-x2 .menu--title .caption { flex-shrink: 0; margin-top: 8px; }
+/* финал: рассказ — мельче остальной статистики, иначе при 200 % экран сжимается впритык */
+.ending-text { flex-shrink: 0; font-size: 36px; }
+.text-x15 .ending-text { font-size: 42px; }
+.text-x2 .ending-text { font-size: 46px; margin-bottom: var(--space-sm); }
+#endingStats { flex-shrink: 0; }
+.text-x2 #endingStats { margin-bottom: var(--space-sm); }
 .text-x2 .setting .unity-base-field__label { font-size: 64px; width: 600px; }
 .text-x2 .subtitle { font-size: 64px; }
 .text-x2 .stats { font-size: 72px; }
@@ -484,11 +534,6 @@
 }
 
 .fx-paralysis-tint {
-    background-color: rgba(38, 64, 178, 0.25);
+    background-color: rgba(38, 64, 178, 0.14);   /* слабее, чтобы чёрный силуэт над тобой не тонул в дымке */
 }
 
-.fx-grain {
-    background-repeat: repeat repeat;
-    background-size: 256px 256px;
-    -unity-background-image-tint-color: rgba(255, 255, 255, 0.22);
-}

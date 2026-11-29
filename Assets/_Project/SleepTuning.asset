@@ -36,6 +36,11 @@ MonoBehaviour:
   paralysisPulseRise: 4
   beatHitWindow: 0.12
   paralysisSleepCost: 15
+  paralysisMissPulse: 3
+  monsterRushScare: 6
+  darkPulseRise: 1.5
+  knockScare: 8
+  callScare: 15
   legOutMin: 6
   legOutMax: 10
   legOutPulseBonus: 2
@@ -48,11 +53,21 @@ MonoBehaviour:
   pointsPerSleepPercent: 10
   asleepPoints: 500
   speedBonusMax: 500
-  speedBonusWindow: {x: 20, y: 60}
+  speedBonusWindow: {x: 35, y: 70}
   noParalysisBonus: 250
   braveBonus: 200
   edgePulse: 160
-  edgeBonus: 100
+  edgeBonus: 500
+  deprivedDrowsiness: 40
+  deprivedRestPulse: 15
+  deprivedSleepGain: 1.3
+  deprivedScoreMult: 1.5
+  deprivedBonus: 500
+  microsleepEvery: {x: 12, y: 25}
+  microsleepMax: 3
+  phantomSoundEvery: {x: 8, y: 18}
+  phantomChance: 0.3
+  clockGlitchEvery: {x: 6, y: 14}
   mouseJitterPx: 2
   touchJitterPx: 4
   smoothOpenSwipePx: 80

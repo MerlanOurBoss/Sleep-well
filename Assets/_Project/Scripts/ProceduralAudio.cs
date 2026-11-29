@@ -144,6 +144,63 @@ namespace SleepWell
             }
         });
 
+        // Стук костяшками по дереву (в шкафу): короткий удар повыше и щелчок.
+        public static AudioClip Knock(int take = 0) => Build("knock_" + take, 0.2f, d =>
+        {
+            Seed(5, take);
+            Thump(d, 0f, 1f, 160f * (0.9f + 0.1f * take), 45f);
+            for (int i = 0; i < d.Length; i++) d[i] += 0.6f * Noise() * Mathf.Exp(-i / (float)Rate * 400f);
+        });
+
+        // Звонок старого дискового телефона: два звонка-чашки (700 и 920 Гц) под молоточек 22 Гц, 1 с звона.
+        public static AudioClip PhoneRing() => Build("phone_ring", 1.1f, d =>
+        {
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                float hammer = Mathf.Sin(2 * Mathf.PI * 22f * t) > 0 ? 1f : 0.35f;
+                float bells = Mathf.Sin(2 * Mathf.PI * 700f * t) + 0.8f * Mathf.Sin(2 * Mathf.PI * 920f * t) + 0.25f * Mathf.Sin(2 * Mathf.PI * 2100f * t);
+                float env = Mathf.Min(1f, t / 0.01f) * (t < 1f ? 1f : Mathf.Exp(-(t - 1f) * 40f));
+                d[i] = bells * hammer * env;
+            }
+        });
+
+        // Музыкальная шкатулка: колыбельная из 16 нот — щипок гребёнки (синус с обертоном, быстрое затухание).
+        public static AudioClip MusicBox() => Build("music_box", 9f, d =>
+        {
+            // ми-соль-ля-соль, ми-соль-ля-соль, до-си-ля-соль, ля-соль-ми-ре (вторая октава)
+            float[] notes = { 659f, 784f, 880f, 784f, 659f, 784f, 880f, 784f, 1047f, 988f, 880f, 784f, 880f, 784f, 659f, 587f };
+            const float step = 0.55f;
+            for (int n = 0; n < notes.Length; n++)
+            {
+                int start = (int)(n * step * Rate);
+                for (int i = start; i < d.Length; i++)
+                {
+                    float t = (i - start) / (float)Rate;
+                    float env = Mathf.Exp(-t * 3.2f);
+                    if (env < 0.001f) break;
+                    d[i] += env * (Mathf.Sin(2 * Mathf.PI * notes[n] * t) + 0.3f * Mathf.Sin(2 * Mathf.PI * notes[n] * 3.01f * t) * Mathf.Exp(-t * 9f));
+                }
+            }
+        });
+
+        // Крик над лицом в момент смерти: визг, падающий с 900 до 150 Гц, с хрипом.
+        public static AudioClip Stinger() => Build("stinger", 1.4f, d =>
+        {
+            Seed(6, 0);
+            double phase = 0;
+            float y = 0, a = Lp(4000);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                float f = Mathf.Lerp(900f, 150f, Mathf.Pow(t / 1.4f, 0.6f)) * (1f + 0.04f * Mathf.Sin(2 * Mathf.PI * 23f * t));
+                phase = (phase + f / Rate) % 1.0;
+                y += a * (Noise() - y);
+                float env = Mathf.Min(1f, t / 0.015f) * Mathf.Exp(-t * 1.6f);
+                d[i] = ((float)phase * 2 - 1 + 0.8f * y) * env;
+            }
+        });
+
         // Гудение в ушах при параличе.
         public static AudioClip Hum() => Build("hum", 2f, d =>
         {

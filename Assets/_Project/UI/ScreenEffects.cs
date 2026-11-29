@@ -5,15 +5,15 @@ namespace SleepWell
 {
     /// <summary>
     /// Экранные эффекты — нижний слой интерфейса, под HUD и меню: веки (<see cref="EyelidView"/>), темнота
-    /// под ними с фосфенами, виньетка пульса, синева и зерно паралича.
+    /// под ними с фосфенами и тёплым пятном сна, виньетка пульса, синева и зерно паралича.
     /// Статичное оформление — в GameUI.uss (классы fx-*); здесь только то, что меняется каждый кадр
     /// (положение век, прозрачность, оттенок), и текстуры, которые генерируются кодом.
     /// </summary>
     public sealed class ScreenEffects
     {
         readonly EyelidView lids = new();
-        readonly Texture2D vignetteTex, blobTex, grainTex;
-        readonly VisualElement closedDark, lidUpper, lidUpperFill, lidLower, lidLowerFill, vignette, paralysisTint, grain, paralysisDark;
+        readonly Texture2D vignetteTex, blobTex, glowTex;
+        readonly VisualElement closedDark, sleepGlow, lidUpper, lidUpperFill, lidLower, lidLowerFill, vignette, paralysisTint, paralysisDark;
         readonly VisualElement[] blobs = new VisualElement[7];
         readonly Vector2[] blobPos = new Vector2[7], blobVel = new Vector2[7];
         float beatFlash;
@@ -22,11 +22,6 @@ namespace SleepWell
         {
             vignetteTex = Radial(128, r => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.45f, 1.05f, r)));
             blobTex = Radial(64, r => Mathf.Pow(Mathf.Clamp01(1 - r), 2));
-            grainTex = new Texture2D(128, 128) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
-            for (int x = 0; x < 128; x++)
-                for (int y = 0; y < 128; y++)
-                    grainTex.SetPixel(x, y, new Color(1, 1, 1, Random.value));
-            grainTex.Apply();
 
             // Веки — под темнотой и всегда непрозрачные: пока темнота проявляется или уходит, они уже сомкнуты
             // и закрывают кадр целиком. Если же плавно менять одно на другое, на полпути оба полупрозрачны и комната мигает.
@@ -41,9 +36,11 @@ namespace SleepWell
                 blobPos[i] = new Vector2(Random.value, Random.value);
                 blobVel[i] = Random.insideUnitCircle * 0.03f;
             }
+            // Круче спад, чем у фосфенов, и шум в хвосте: на почти чёрном слабый край иначе квантуется в чёткое кольцо.
+            glowTex = Radial(128, r => Mathf.Clamp01(Mathf.Pow(Mathf.Clamp01(1 - r), 3.5f) + (Random.value - 0.5f) * 0.04f * Mathf.Clamp01(1 - r)));
+            sleepGlow = Add(layer, "fx-blob", glowTex);
             vignette = Add(layer, "fx-full fx-image", vignetteTex);
             paralysisTint = Add(layer, "fx-full fx-paralysis-tint");
-            grain = Add(layer, "fx-full fx-grain", grainTex);
             paralysisDark = Add(layer, "fx-full fx-image", vignetteTex);
         }
 
@@ -63,7 +60,7 @@ namespace SleepWell
             lids.Destroy();
             Object.Destroy(vignetteTex);
             Object.Destroy(blobTex);
-            Object.Destroy(grainTex);
+            Object.Destroy(glowTex);
         }
 
         /// <param name="w">ширина слоя в единицах панели</param>
@@ -98,6 +95,18 @@ namespace SleepWell
                 b.unityBackgroundImageTintColor = c;
             }
 
+            // Сколько поспал — видно под веками: тёплое пятно в центре растёт со сном и дышит. Почти пусто — сна нет,
+            // заливает полэкрана — вот-вот уснёшь. Шкалы для этого не нужны.
+            float slept = night.Sleep / 100f;
+            float glowSize = Mathf.Lerp(0.3f, 1.3f, slept) * h;
+            var glow = sleepGlow.style;
+            glow.left = w / 2f - glowSize / 2f;
+            glow.top = h / 2f - glowSize / 2f;
+            glow.width = glowSize;
+            glow.height = glowSize;
+            float breathe = 0.85f + 0.15f * Mathf.Sin(Time.time * 1.3f);
+            glow.unityBackgroundImageTintColor = new Color(1f, 0.72f, 0.42f, closed * xr * Mathf.Lerp(0.02f, 0.3f, slept) * breathe);
+
             // Веки: смыкаются сверху и снизу; сомкнувшись, уходят под темноту с фосфенами.
             var lidColor = Color.Lerp(new Color(0.02f, 0.008f, 0.015f), new Color(0.14f, 0.035f, 0.03f), dawn * 0.6f);
             lidColor.a = xr;
@@ -115,18 +124,13 @@ namespace SleepWell
             float fear = Mathf.InverseLerp(night.Tuning.restPulse, night.Tuning.deathPulse, night.Pulse);
             vignette.style.unityBackgroundImageTintColor = new Color(0.08f, 0f, 0f, Mathf.Clamp01(fear * 0.9f + beatFlash * fear * 0.35f));
 
-            // Паралич: комната застыла в синем свете, сильное зерно, обзор сужается.
+            // Паралич: комната застыла в синем свете, обзор сужается. Белого зерна поверх нет — оно заливает чёрное серым,
+            // и он, стоящий над тобой, тонет в шуме; шум даёт VHS-проход в самом кадре.
             bool para = night.State == NightState.Paralysis;
             var display = para ? DisplayStyle.Flex : DisplayStyle.None;
             paralysisTint.style.display = display;
-            grain.style.display = display;
             paralysisDark.style.display = display;
-            if (para)
-            {
-                grain.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, Random.Range(0f, 256f));
-                grain.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, Random.Range(0f, 256f));
-                paralysisDark.style.unityBackgroundImageTintColor = Color.black;
-            }
+            if (para) paralysisDark.style.unityBackgroundImageTintColor = Color.black;
         }
 
         static void SetLid(VisualElement e, float top, float height, Color tint, bool visible)

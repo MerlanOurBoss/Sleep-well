@@ -40,13 +40,46 @@ namespace SleepWell
         public float paralysisChanceAtDanger = 0.3f;
         public float paralysisChancePer10 = 0.15f;
 
-        [Header("Сонный паралич")]
-        public float paralysisTime = 3f;
-        public int paralysisTapsNeeded = 4;
-        public float paralysisPulseRise = 4f;
-        [Tooltip("Допуск попадания в удар сердца, сек")]
-        public float beatHitWindow = 0.12f;
+        [Header("Сонный паралич: вырваться — дышать ровно")]
+        [Tooltip("Сколько секунд есть, чтобы вырваться: пауза 1 с + вдохи-выдохи; 17 с — можно сбиться один раз")]
+        public float paralysisTimeLimit = 17f;
+        [Tooltip("Сколько ровных вдохов-выдохов нужно")]
+        public int paralysisBreaths = 3;
+        [Tooltip("Рост пульса в параличе, уд/мин в секунду")]
+        public float paralysisRise = 2f;
+        [Tooltip("Вдох (держать) и выдох (отпустить), сек; под них подогнан звук дыхания")]
+        public float breathIn = 1.6f, breathOut = 2.2f;
+        [Tooltip("Сколько секунд после смены вдоха и выдоха не засчитывается — время среагировать")]
+        public float breathGrace = 0.3f;
+        [Tooltip("Какая доля вдоха-выдоха должна совпасть, чтобы он засчитался ровным")]
+        [Range(0.5f, 1f)] public float breathSyncNeeded = 0.75f;
+        [Tooltip("Ровный вдох успокаивает сердце на столько")]
+        public float breathGoodPulse = 10f;
+        [Tooltip("Сбился с дыхания — сердце подскакивает на столько")]
+        public float breathBadPulse = 5f;
         public float paralysisSleepCost = 15f;
+
+        [Header("Финал")]
+        [Tooltip("Последняя ночь: уснёшь — игра пройдена")]
+        public int finalNight = 10;
+        [Tooltip("В финал пульс с открытыми глазами падает медленнее: доля от pulseFallOpen")]
+        [Range(0.1f, 1f)] public float finalPulseFall = 0.5f;
+
+        [Header("Монстр и события ночей")]
+        [Tooltip("Монстр рванулся к кровати — сердце ёкает на столько")]
+        public float monsterRushScare = 6f;
+        [Tooltip("Пока в коридоре темно, пульс с закрытыми глазами растёт быстрее на столько в секунду")]
+        public float darkPulseRise = 1.5f;
+        [Tooltip("Стук в шкафу (с 4-й ночи), пока глаза закрыты")]
+        public float knockScare = 8f;
+        [Tooltip("Открыл глаза, когда зовут (с 6-й ночи), — а он стоит у кровати")]
+        public float callScare = 15f;
+        [Tooltip("Звонит телефон (с 7-й ночи): так громко, что его шагов не слышно — шина монстра глохнет до этой доли")]
+        [Range(0f, 1f)] public float phoneMask = 0.2f;
+        [Tooltip("Играет шкатулка (с 8-й ночи), глаза закрыты: пульс растёт медленнее на столько в секунду")]
+        public float musicBoxCalm = 1.5f;
+        [Tooltip("Дверь в комнату открывается сама (с 9-й ночи), пока глаза закрыты")]
+        public float doorScare = 6f;
 
         [Header("Одеяло")]
         public float legOutMin = 6f;
@@ -65,12 +98,13 @@ namespace SleepWell
         public float pointsPerSleepPercent = 10f;
         public float asleepPoints = 500f;
         public float speedBonusMax = 500f;
-        [Tooltip("Полный бонус за скорость при x секундах ночи, ноль при y")]
-        public Vector2 speedBonusWindow = new Vector2(20f, 60f);
+        [Tooltip("Полный бонус за скорость при x секундах ночи, ноль при y. Быстрее ~35 с не уснуть: за один заход пульс не даст набрать больше ~60 % сна")]
+        public Vector2 speedBonusWindow = new Vector2(35f, 70f);
         public float noParalysisBonus = 250f;
         public float braveBonus = 200f;
         public float edgePulse = 160f;
-        public float edgeBonus = 100f;
+        [Tooltip("Закрыл глаза при пульсе выше edgePulse и открыл живым. Должен стоить риска — сравнимо с очками за сон")]
+        public float edgeBonus = 500f;
 
         [Header("Недосып (ночь после ночи без сна)")]
         [Tooltip("Дрёма с самого начала и не опускается ниже")]

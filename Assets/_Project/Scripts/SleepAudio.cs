@@ -44,6 +44,7 @@ namespace SleepWell
             night.LegWentOut += OnLegOut;
             night.BlanketFixed += OnBlanketFixed;
             night.LegTouched += OnLegTouched;
+            night.BreathStarted += OnBreathCue;
         }
 
         void OnDisable()
@@ -52,6 +53,7 @@ namespace SleepWell
             night.LegWentOut -= OnLegOut;
             night.BlanketFixed -= OnBlanketFixed;
             night.LegTouched -= OnLegTouched;
+            night.BreathStarted -= OnBreathCue;
         }
 
         float Fear => Mathf.InverseLerp(night.Tuning.restPulse, night.Tuning.deathPulse, night.Pulse);
@@ -61,6 +63,14 @@ namespace SleepWell
         {
             float vol = Paralysis ? 1f : night.EyesShut ? Mathf.Lerp(0.3f, 1f, Fear) : Mathf.Lerp(0.15f, 0.6f, Fear);
             heart.PlayOneShot(heartClip, vol);
+        }
+
+        // Паралич: своё дыхание звучит в такт подсказке — по нему и дышишь. Клип: вдох 0–1.1 с, выдох 1.4–2.8 с;
+        // на высоте 0.72 вдох кончается к 1.53 с, выдох — 1.94–3.89 с (подсказка: вдох 1.6, выдох 2.2).
+        void OnBreathCue()
+        {
+            breath.pitch = 0.72f;
+            breath.PlayOneShot(breathClip, 0.7f);
         }
 
         void OnLegOut() => feet.PlayOneShot(rustleClip, 0.8f);
@@ -81,7 +91,9 @@ namespace SleepWell
             // Паралич: мир глохнет, как в вате (снимок микса шин), остаются сердце и гул.
             paralysisMix = Mathf.MoveTowards(paralysisMix, Paralysis ? 1f : 0f, Time.deltaTime * 3f);
             AudioBus.SetParalysis(paralysisMix);
-            hum.volume = Mathf.MoveTowards(hum.volume, Paralysis ? 0.25f : 0f, Time.deltaTime * 2f);
+            // Гул — и предупреждение: глаза закрыты, а дрёма уже опасная (открыть резко — паралич).
+            bool drowsy = night.EyesShut && night.Drowsiness >= night.Tuning.dangerDrowsiness;
+            hum.volume = Mathf.MoveTowards(hum.volume, Paralysis ? 0.25f : drowsy ? 0.08f : 0f, Time.deltaTime * (drowsy ? 0.3f : 2f));
 
             tickTimer -= Time.deltaTime;
             if (tickTimer <= 0 && active)

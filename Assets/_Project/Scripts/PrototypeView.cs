@@ -22,12 +22,16 @@ namespace SleepWell
         {
             night.LegTouched += Kick;
             night.ParalysisStarted += Kick;
+            night.Died += Kick;          // смерть — срыв кассеты вместе с криком
+            night.ParalysisEscaped += Kick;   // вырвался из паралича — он пропадает в срыве трекинга
         }
 
         void OnDisable()
         {
             night.LegTouched -= Kick;
             night.ParalysisStarted -= Kick;
+            night.Died -= Kick;
+            night.ParalysisEscaped -= Kick;
         }
 
         void Kick() => glitchKick = 1;
@@ -48,7 +52,8 @@ namespace SleepWell
             if (look != null)
             {
                 look.Stress = Fear;
-                look.Glitch = Mathf.Max(glitchKick, night.State == NightState.Paralysis ? 0.45f : 0f);
+                // в параличе помехи слабые: чёрный силуэт над тобой не должен тонуть в шуме
+                look.Glitch = Mathf.Max(glitchKick, night.State == NightState.Paralysis ? 0.12f : 0f);
             }
 
             // Дрожание камеры от пульса; в параличе тело и камера замирают.

@@ -70,6 +70,8 @@ namespace SleepWell.EditorTools
             var headTurn = game.AddComponent<HeadTurn>();
             var dawn = game.AddComponent<DawnLight>();
             var visions = game.AddComponent<Hallucinations>();
+            var events = game.AddComponent<NightEvents>();
+            var traces = game.AddComponent<RoomTraces>();
             // Силуэт, что мерещится после бессонной ночи, — та же модель, что у монстра; Hallucinations ставит его сам.
             var phantom = Model("Creature", game.transform);
             phantom.name = "Phantom";
@@ -81,7 +83,7 @@ namespace SleepWell.EditorTools
             // Точки — где стоят ступни. У лица — сбоку от подушки, руки упёрты в матрас.
             Set(monster, ("night", night), ("standing", standing), ("leaning", leaning),
                 ("wardrobe", new Vector3(1.7f, 0, 0.7f)), ("underBed", new Vector3(0, 0, -0.6f)),
-                ("roomMid", new Vector3(1.0f, 0, 1.7f)), ("bedSide", new Vector3(0.85f, 0, -0.9f)),
+                ("roomMid", new Vector3(1.0f, 0, 1.7f)), ("bedSide", new Vector3(1.0f, 0, -0.9f)),
                 ("bedFoot", new Vector3(0.2f, 0, 0.75f)), ("overFace", new Vector3(0.95f, 0, -1.2f)),
                 ("headPoint", new Vector3(0, 0, -1.4f)));
             Set(sound, ("night", night), ("clockPos", new Vector3(0.85f, 0.65f, -1.6f)), ("feetPos", new Vector3(0.6f, 0.5f, 0.05f)));
@@ -92,11 +94,14 @@ namespace SleepWell.EditorTools
             doc.panelSettings = EnsureUiAssets();
             doc.visualTreeAsset = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.VisualTreeAsset>(UiDir + "/GameUI.uxml");
             var ui = game.AddComponent<GameUI>();
-            Set(ui, ("night", night), ("monster", monster), ("dawn", dawn));
+            Set(ui, ("night", night), ("monster", monster), ("dawn", dawn), ("head", headTurn));
             Set(headTurn, ("night", night), ("input", input), ("head", cam.transform), ("clock", display));
             Set(digital, ("night", night), ("on", Mat("ClockGlow")), ("off", Mat("ClockOff")));
             Set(dawn, ("night", night), ("look", look), ("moon", moon), ("windowGlass", windowGlass));
             Set(visions, ("night", night), ("head", headTurn), ("phantom", phantom));
+            Set(events, ("night", night), ("visions", visions), ("hallLight", hall), ("room", traces));
+            Set(traces, ("night", night), ("door", room.Find("Room/Door")), ("wardrobeDoor", room.Find("Wardrobe/WardrobeDoorRight")),
+                ("chair", room.Find("Props/Chair")), ("coat", room.Find("Props/Coat")), ("lamp", room.Find("Room/Lamp")));
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

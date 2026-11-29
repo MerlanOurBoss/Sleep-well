@@ -20,6 +20,7 @@ namespace SleepWell
         static readonly float[] slider = { 1, 1, 1, 1 };
         static readonly float[] duck = { 1, 1, 1, 1 };
         static readonly float[] muffle = { 0, 0, 0, 0 };
+        static readonly float[] mask = { 1, 1, 1, 1 };
         static float master = 1f;
 
         /// <summary>
@@ -38,8 +39,11 @@ namespace SleepWell
         public static float Gain(Bus bus)
         {
             float s = slider[(int)bus];
-            return s * s * master * master * duck[(int)bus] * MasterTrim;
+            return s * s * master * master * duck[(int)bus] * mask[(int)bus] * MasterTrim;
         }
+
+        /// <summary>Маскировка шины громким звуком (звонит телефон — шагов монстра не слышно): 1 — как есть, 0 — тишина.</summary>
+        public static void SetMask(Bus bus, float value) => mask[(int)bus] = Mathf.Clamp01(value);
 
         /// <summary>0 — чисто, 1 — «как в вате» (низкочастотный фильтр шины).</summary>
         public static float Muffle(Bus bus) => muffle[(int)bus];

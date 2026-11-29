@@ -7,7 +7,7 @@ namespace SleepWell
     ///   • верхнее опускается сверху, нижнее чуть поднимается снизу; края изогнуты, мягкие, с ресницами;
     ///   • закрываются за ~0.16 с; резко открыть — 0.07 с; плавно (Shift) — сразу щёлочка, она медленно растёт,
     ///     пока ещё растёт пульс, потом веки спокойно раскрываются (~0.5 с);
-    ///   • с открытыми глазами иногда моргаешь; при сильной дрёме веки тяжелеют и опускаются;
+    ///   • с открытыми глазами иногда моргаешь; при опасной дрёме (резко открыть — паралич) веки заметно опускаются;
     ///   • после бессонной ночи веки тяжёлые всю ночь, моргаешь чаще; микросон — веки медленно оседают сами;
     ///   • под закрытыми веками — темнота (её рисует ScreenEffects, пока <see cref="ClosedView"/> > 0).
     /// Моргания и тяжёлые веки — только картинка: для игры глаза открыты.
@@ -96,14 +96,18 @@ namespace SleepWell
         static float BlinkPause(NightController night) =>
             Random.Range(2.5f, 6.5f) * (night.SleepDeprived ? 0.5f : 1f);
 
-        // Глаза открыты, а дрёма высокая — веки тяжёлые, то сползают, то поднимаются.
-        // После бессонной ночи они тяжёлые всю ночь.
+        // Глаза открыты, а дрёма высокая — веки тяжёлые, то сползают, то поднимаются. Это предупреждение:
+        // за 15 % до опасной дрёмы в кадр заползают ресницы, с опасной (резко открыть — паралич) веки закрывают
+        // до трети экрана. Значения — закрытость: с 0.42 край века у верха кадра, 0.62 — треть экрана.
+        // После бессонной ночи веки тяжёлые всю ночь, но легче, чем перед параличом, — их не спутать.
         static float Droop(NightController night)
         {
-            float heavy = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(45f, 100f, night.Drowsiness));
-            float droop = heavy * (0.32f + 0.08f * Mathf.Sin(Time.time * 0.9f));
-            // недосып: веки прикрывают верх и низ кадра (0.42–0.52 — край века от самого верха до ~17 % экрана)
-            if (night.SleepDeprived) droop = Mathf.Max(droop, 0.47f + 0.05f * Mathf.Sin(Time.time * 0.6f));
+            float d = night.Drowsiness, danger = night.Tuning.dangerDrowsiness;
+            float sway = Mathf.Sin(Time.time * 0.9f);
+            float droop = d >= danger
+                ? Mathf.Lerp(0.5f, 0.6f, Mathf.InverseLerp(danger, 100f, d)) + 0.03f * sway
+                : 0.4f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(danger - 15f, danger, d));
+            if (night.SleepDeprived) droop = Mathf.Max(droop, 0.43f + 0.03f * Mathf.Sin(Time.time * 0.6f));
             return droop;
         }
 

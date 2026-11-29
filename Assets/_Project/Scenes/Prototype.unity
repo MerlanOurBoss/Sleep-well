@@ -119,6 +119,11 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!4 &15389997 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 36980949171833630, guid: 638249e7ef3c9aa49b81fe7da47973e9, type: 3}
+  m_PrefabInstance: {fileID: 1599467705}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &160063705
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -339,6 +344,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -3399791749633664745, guid: 4be58212451038a4ebf4ad33d8a6cdae, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3399791749633664745, guid: 4be58212451038a4ebf4ad33d8a6cdae, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3399791749633664745, guid: 4be58212451038a4ebf4ad33d8a6cdae, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 4be58212451038a4ebf4ad33d8a6cdae, type: 3}
       propertyPath: m_Name
       value: Wardrobe
@@ -462,6 +479,11 @@ Transform:
   - {fileID: 692850889}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &476607064 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -1950733119399844177, guid: abb325e9d33187c498a45b61202daf8e, type: 3}
+  m_PrefabInstance: {fileID: 2032834921}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &621507019
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -532,6 +554,16 @@ GameObject:
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: aa93e03e4b939ec45b8bb2fc44bd752f, type: 3}
   m_PrefabInstance: {fileID: 621507019}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &647228757 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -7171607895111325692, guid: abb325e9d33187c498a45b61202daf8e, type: 3}
+  m_PrefabInstance: {fileID: 2032834921}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &663124561 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -2347047251363611867, guid: 638249e7ef3c9aa49b81fe7da47973e9, type: 3}
+  m_PrefabInstance: {fileID: 1599467705}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &692850888
 GameObject:
@@ -616,9 +648,25 @@ MonoBehaviour:
   wardrobe: {x: 1.7, y: 0, z: 0.7}
   underBed: {x: 0, y: 0, z: -0.6}
   roomMid: {x: 1, y: 0, z: 1.7}
-  bedSide: {x: 0.85, y: 0, z: -0.9}
+  bedSide: {x: 1, y: 0, z: -0.9}
   bedFoot: {x: 0.2, y: 0, z: 0.75}
   overFace: {x: 0.95, y: 0, z: -1.2}
+  bedSideLeft: {x: -1, y: 0, z: -0.9}
+  overFaceLeft: {x: -0.95, y: 0, z: -1.2}
+  deathFeet: {x: 0.75, y: 0, z: -0.6}
+  deathFacing: {x: -0.9, y: 0, z: -0.45}
+  paraFootFeet: {x: 0.3, y: 0, z: 0.9}
+  paraFootFacing: {x: 0, y: 0, z: -1}
+  paraCornerFeet: {x: 0.9, y: 0, z: 0.2}
+  paraCornerFacing: {x: -0.85, y: 0, z: -0.55}
+  bedArea:
+    serializedVersion: 2
+    x: -0.52
+    y: -1.97
+    width: 1.04
+    height: 2.23
+  leanLift: 0.25
+  finalShadowFeet: {x: 0.5, y: 0, z: 1.95}
   headPoint: {x: 0, y: 0, z: -1.4}
   leanPulse: 165
   xray: 0
@@ -1268,6 +1316,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -2347047251363611867, guid: 638249e7ef3c9aa49b81fe7da47973e9, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -2347047251363611867, guid: 638249e7ef3c9aa49b81fe7da47973e9, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -2347047251363611867, guid: 638249e7ef3c9aa49b81fe7da47973e9, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 36980949171833630, guid: 638249e7ef3c9aa49b81fe7da47973e9, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 36980949171833630, guid: 638249e7ef3c9aa49b81fe7da47973e9, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 36980949171833630, guid: 638249e7ef3c9aa49b81fe7da47973e9, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 638249e7ef3c9aa49b81fe7da47973e9, type: 3}
       propertyPath: m_Name
       value: Props
@@ -1281,6 +1353,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 638249e7ef3c9aa49b81fe7da47973e9, type: 3}
   m_PrefabInstance: {fileID: 1599467705}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1625011543 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -3399791749633664745, guid: 4be58212451038a4ebf4ad33d8a6cdae, type: 3}
+  m_PrefabInstance: {fileID: 209250819}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1655690860
 GameObject:
@@ -1301,6 +1378,8 @@ GameObject:
   - component: {fileID: 1655690862}
   - component: {fileID: 1655690861}
   - component: {fileID: 1655690871}
+  - component: {fileID: 1655690872}
+  - component: {fileID: 1655690873}
   m_Layer: 0
   m_Name: Game
   m_TagString: Untagged
@@ -1323,6 +1402,7 @@ MonoBehaviour:
   night: {fileID: 1655690867}
   monster: {fileID: 702614227}
   dawn: {fileID: 1655690863}
+  head: {fileID: 1655690864}
 --- !u!114 &1655690862
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1518,6 +1598,48 @@ MonoBehaviour:
   - {x: -0.55, y: 0, z: 1.3}
   - {x: 0.75, y: 0, z: 1.55}
   headPoint: {x: 0, y: 0, z: -1.4}
+--- !u!114 &1655690872
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1655690860}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d8c762024d21ac42b6afeab7a142e2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SleepWell.NightEvents
+  night: {fileID: 1655690867}
+  visions: {fileID: 1655690871}
+  hallLight: {fileID: 1582702413}
+  room: {fileID: 1655690873}
+  callSpot: {x: -0.55, y: 0, z: 1.3}
+--- !u!114 &1655690873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1655690860}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70084f39706f99a4b9fec1d5fee72f74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SleepWell.RoomTraces
+  night: {fileID: 1655690867}
+  door: {fileID: 476607064}
+  wardrobeDoor: {fileID: 1625011543}
+  chair: {fileID: 15389997}
+  coat: {fileID: 663124561}
+  lamp: {fileID: 647228757}
+  doorHinge: {x: -1.96, y: 0, z: 0.96}
+  wardrobeHinge: {x: 1.39, y: 0, z: 1.29}
+  lampMount: {x: 0, y: 2.6, z: 0.3}
+  doorAjar: 25
+  wardrobeOpen: 105
+  chairShift: {x: 0.45, y: 0, z: -0.55}
+  chairTurn: 25
 --- !u!1 &1931096464
 GameObject:
   m_ObjectHideFlags: 0
