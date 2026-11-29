@@ -1,0 +1,546 @@
+{
+  "schema_version": 1,
+  "art_direction_brief": "Art/art-direction-brief.md",
+  "assets": [
+    {
+      "id": "A-Room",
+      "role": "комната: стены, пол, потолок, окно, батарея, шторы, дверь, абажур, ковёр на стене, коридор",
+      "path": null,
+      "status": "rejected",
+      "technical": {
+        "format": "fbx",
+        "pivot": "world origin",
+        "vertex_colors": "baked AO",
+        "filtering": "point, no mips"
+      },
+      "visual_locks": [
+        "palette",
+        "materials Retro_*",
+        "scale 1 unit = 1 m",
+        "camera framing"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3, former Art/blender/bedroom.py (set A, deleted)",
+        "creator": "Claude (Anthropic) for Merlan",
+        "created_at": "2026-11-27",
+        "license": "project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "по образцу «Без слёз»"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": false,
+        "approved_by": "",
+        "notes": "19 edges with 3+ faces (reveals overshoot); replaced by set B on 2026-11-27, files deleted"
+      }
+    },
+    {
+      "id": "A-Bed",
+      "role": "кровать, матрас, подушка, одеяло поверх тела",
+      "path": null,
+      "status": "rejected",
+      "technical": {
+        "format": "fbx",
+        "pivot": "world origin",
+        "vertex_colors": "baked AO",
+        "filtering": "point, no mips"
+      },
+      "visual_locks": [
+        "palette",
+        "materials Retro_*",
+        "scale 1 unit = 1 m",
+        "camera framing"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3, former Art/blender/bedroom.py (set A, deleted)",
+        "creator": "Claude (Anthropic) for Merlan",
+        "created_at": "2026-11-27",
+        "license": "project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "по образцу «Без слёз»"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "",
+        "notes": "replaced by set B on 2026-11-27, files deleted"
+      }
+    },
+    {
+      "id": "A-Wardrobe",
+      "role": "шкаф с приоткрытой створкой",
+      "path": null,
+      "status": "rejected",
+      "technical": {
+        "format": "fbx",
+        "pivot": "world origin",
+        "vertex_colors": "baked AO",
+        "filtering": "point, no mips"
+      },
+      "visual_locks": [
+        "palette",
+        "materials Retro_*",
+        "scale 1 unit = 1 m",
+        "camera framing"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3, former Art/blender/bedroom.py (set A, deleted)",
+        "creator": "Claude (Anthropic) for Merlan",
+        "created_at": "2026-11-27",
+        "license": "project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "по образцу «Без слёз»"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": false,
+        "approved_by": "",
+        "notes": "16 edges with 3+ faces (moldings sunk into doors); replaced by set B on 2026-11-27, files deleted"
+      }
+    },
+    {
+      "id": "A-Nightstand",
+      "role": "тумбочка, часы, стакан",
+      "path": null,
+      "status": "rejected",
+      "technical": {
+        "format": "fbx",
+        "pivot": "world origin",
+        "vertex_colors": "baked AO",
+        "filtering": "point, no mips"
+      },
+      "visual_locks": [
+        "palette",
+        "materials Retro_*",
+        "scale 1 unit = 1 m",
+        "camera framing"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3, former Art/blender/bedroom.py (set A, deleted)",
+        "creator": "Claude (Anthropic) for Merlan",
+        "created_at": "2026-11-27",
+        "license": "project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "по образцу «Без слёз»"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "",
+        "notes": "replaced by set B on 2026-11-27, files deleted"
+      }
+    },
+    {
+      "id": "A-Props",
+      "role": "половик, стул с пальто в углу",
+      "path": null,
+      "status": "rejected",
+      "technical": {
+        "format": "fbx",
+        "pivot": "world origin",
+        "vertex_colors": "baked AO",
+        "filtering": "point, no mips"
+      },
+      "visual_locks": [
+        "palette",
+        "materials Retro_*",
+        "scale 1 unit = 1 m",
+        "camera framing"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3, former Art/blender/bedroom.py (set A, deleted)",
+        "creator": "Claude (Anthropic) for Merlan",
+        "created_at": "2026-11-27",
+        "license": "project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "по образцу «Без слёз»"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": false,
+        "approved_by": "",
+        "notes": "8 edges with 3+ faces; replaced by set B on 2026-11-27, files deleted"
+      }
+    },
+    {
+      "id": "A-PlayerLeg",
+      "role": "нога игрока, торчащая из-под одеяла",
+      "path": null,
+      "status": "rejected",
+      "technical": {
+        "format": "fbx",
+        "pivot": "world origin",
+        "vertex_colors": "baked AO",
+        "filtering": "point, no mips"
+      },
+      "visual_locks": [
+        "palette",
+        "materials Retro_*",
+        "scale 1 unit = 1 m",
+        "camera framing"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3, former Art/blender/bedroom.py (set A, deleted)",
+        "creator": "Claude (Anthropic) for Merlan",
+        "created_at": "2026-11-27",
+        "license": "project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "по образцу «Без слёз»"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "",
+        "notes": "replaced by set B on 2026-11-27, files deleted"
+      }
+    },
+    {
+      "id": "A-Creature",
+      "role": "существо стоя",
+      "path": null,
+      "status": "rejected",
+      "technical": {
+        "format": "fbx",
+        "pivot": "feet, faces +Y",
+        "vertex_colors": "white",
+        "filtering": "point, no mips"
+      },
+      "visual_locks": [
+        "palette",
+        "materials Retro_*",
+        "scale 1 unit = 1 m",
+        "camera framing",
+        "creature identity from «Без слёз»"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3, former Art/blender/bedroom.py (set A, deleted)",
+        "creator": "Claude (Anthropic) for Merlan",
+        "created_at": "2026-11-27",
+        "license": "project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "по образцу «Без слёз»; skeleton reused from Without tears/Art/blender/bathroom.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "",
+        "notes": "replaced by set B on 2026-11-27, files deleted"
+      }
+    },
+    {
+      "id": "A-CreatureLean",
+      "role": "существо, навис над кроватью",
+      "path": null,
+      "status": "rejected",
+      "technical": {
+        "format": "fbx",
+        "pivot": "feet, faces +Y",
+        "vertex_colors": "white",
+        "filtering": "point, no mips"
+      },
+      "visual_locks": [
+        "palette",
+        "materials Retro_*",
+        "scale 1 unit = 1 m",
+        "camera framing",
+        "creature identity from «Без слёз»"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3, former Art/blender/bedroom.py (set A, deleted)",
+        "creator": "Claude (Anthropic) for Merlan",
+        "created_at": "2026-11-27",
+        "license": "project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "по образцу «Без слёз»; skeleton reused from Without tears/Art/blender/bathroom.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": false,
+        "approved_by": "",
+        "notes": "2 loose verts; replaced by set B on 2026-11-27, files deleted"
+      }
+    },
+    {
+      "id": "B-Room",
+      "role": "комната: стены, пол, потолок, окно, батарея, шторы, дверь, абажур, ковёр на стене, коридор",
+      "path": "Assets/_Project/Models/Room.fbx",
+      "status": "approved",
+      "technical": {
+        "format": "fbx",
+        "pivot": "world origin",
+        "vertex_colors": "baked AO",
+        "filtering": "point, no mips"
+      },
+      "visual_locks": [
+        "palette",
+        "materials Retro_*",
+        "scale 1 unit = 1 m",
+        "camera framing"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3, Art/blender/bedroom.py",
+        "creator": "Claude (Anthropic) for Merlan",
+        "created_at": "2026-11-27",
+        "license": "project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "по пайплайну gamedev:create-game-assets"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Merlan"
+      }
+    },
+    {
+      "id": "B-Bed",
+      "role": "кровать, матрас, подушка, одеяло поверх тела",
+      "path": "Assets/_Project/Models/Bed.fbx",
+      "status": "approved",
+      "technical": {
+        "format": "fbx",
+        "pivot": "world origin",
+        "vertex_colors": "baked AO",
+        "filtering": "point, no mips"
+      },
+      "visual_locks": [
+        "palette",
+        "materials Retro_*",
+        "scale 1 unit = 1 m",
+        "camera framing"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3, Art/blender/bedroom.py",
+        "creator": "Claude (Anthropic) for Merlan",
+        "created_at": "2026-11-27",
+        "license": "project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "по пайплайну gamedev:create-game-assets"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Merlan"
+      }
+    },
+    {
+      "id": "B-Wardrobe",
+      "role": "шкаф с приоткрытой створкой",
+      "path": "Assets/_Project/Models/Wardrobe.fbx",
+      "status": "approved",
+      "technical": {
+        "format": "fbx",
+        "pivot": "world origin",
+        "vertex_colors": "baked AO",
+        "filtering": "point, no mips"
+      },
+      "visual_locks": [
+        "palette",
+        "materials Retro_*",
+        "scale 1 unit = 1 m",
+        "camera framing"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3, Art/blender/bedroom.py",
+        "creator": "Claude (Anthropic) for Merlan",
+        "created_at": "2026-11-27",
+        "license": "project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "по пайплайну gamedev:create-game-assets"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Merlan"
+      }
+    },
+    {
+      "id": "B-Nightstand",
+      "role": "тумбочка, часы, стакан",
+      "path": "Assets/_Project/Models/Nightstand.fbx",
+      "status": "approved",
+      "technical": {
+        "format": "fbx",
+        "pivot": "world origin",
+        "vertex_colors": "baked AO",
+        "filtering": "point, no mips"
+      },
+      "visual_locks": [
+        "palette",
+        "materials Retro_*",
+        "scale 1 unit = 1 m",
+        "camera framing"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3, Art/blender/bedroom.py",
+        "creator": "Claude (Anthropic) for Merlan",
+        "created_at": "2026-11-27",
+        "license": "project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "по пайплайну gamedev:create-game-assets"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Merlan"
+      }
+    },
+    {
+      "id": "B-Props",
+      "role": "половик, стул с пальто в углу",
+      "path": "Assets/_Project/Models/Props.fbx",
+      "status": "approved",
+      "technical": {
+        "format": "fbx",
+        "pivot": "world origin",
+        "vertex_colors": "baked AO",
+        "filtering": "point, no mips"
+      },
+      "visual_locks": [
+        "palette",
+        "materials Retro_*",
+        "scale 1 unit = 1 m",
+        "camera framing"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3, Art/blender/bedroom.py",
+        "creator": "Claude (Anthropic) for Merlan",
+        "created_at": "2026-11-27",
+        "license": "project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "по пайплайну gamedev:create-game-assets"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Merlan"
+      }
+    },
+    {
+      "id": "B-PlayerLeg",
+      "role": "нога игрока, торчащая из-под одеяла",
+      "path": "Assets/_Project/Models/PlayerLeg.fbx",
+      "status": "approved",
+      "technical": {
+        "format": "fbx",
+        "pivot": "world origin",
+        "vertex_colors": "baked AO",
+        "filtering": "point, no mips"
+      },
+      "visual_locks": [
+        "palette",
+        "materials Retro_*",
+        "scale 1 unit = 1 m",
+        "camera framing"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3, Art/blender/bedroom.py",
+        "creator": "Claude (Anthropic) for Merlan",
+        "created_at": "2026-11-27",
+        "license": "project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "по пайплайну gamedev:create-game-assets"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Merlan"
+      }
+    },
+    {
+      "id": "B-Creature",
+      "role": "существо стоя",
+      "path": "Assets/_Project/Models/Creature.fbx",
+      "status": "approved",
+      "technical": {
+        "format": "fbx",
+        "pivot": "feet, faces +Y",
+        "vertex_colors": "white",
+        "filtering": "point, no mips"
+      },
+      "visual_locks": [
+        "palette",
+        "materials Retro_*",
+        "scale 1 unit = 1 m",
+        "camera framing",
+        "creature identity from «Без слёз»"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3, Art/blender/bedroom.py",
+        "creator": "Claude (Anthropic) for Merlan",
+        "created_at": "2026-11-27",
+        "license": "project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "по пайплайну gamedev:create-game-assets; skeleton reused from Without tears/Art/blender/bathroom.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Merlan"
+      }
+    },
+    {
+      "id": "B-CreatureLean",
+      "role": "существо, навис над кроватью",
+      "path": "Assets/_Project/Models/CreatureLean.fbx",
+      "status": "approved",
+      "technical": {
+        "format": "fbx",
+        "pivot": "feet, faces +Y",
+        "vertex_colors": "white",
+        "filtering": "point, no mips"
+      },
+      "visual_locks": [
+        "palette",
+        "materials Retro_*",
+        "scale 1 unit = 1 m",
+        "camera framing",
+        "creature identity from «Без слёз»"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3, Art/blender/bedroom.py",
+        "creator": "Claude (Anthropic) for Merlan",
+        "created_at": "2026-11-27",
+        "license": "project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "по пайплайну gamedev:create-game-assets; skeleton reused from Without tears/Art/blender/bathroom.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Merlan"
+      }
+    }
+  ]
+}
