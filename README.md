@@ -1,6 +1,6 @@
 # Sleep Tight
 
-*Русская версия — [README.md](README.md).*
+*Russian version: [README.ru.md](README.ru.md).*
 
 A first-person horror arcade game for phone and PC. You lie in bed in a dark Soviet-era bedroom
 and try to fall asleep before dawn. While your eyes are closed, sleep builds up — but someone is
@@ -31,7 +31,8 @@ The whole game is one decision: how much longer can you keep your eyes shut?
 
 - The higher your pulse, the closer he is: wardrobe → middle of the room → edge of the bed → over your face.
 - Pulse 180 — your heart gives out, game over.
-- Close your eyes with a pulse above 160 and open them alive to earn the "on the edge" bonus.
+- Close your eyes with a pulse above 160, keep them shut for at least 2 seconds and open them alive to earn
+  the "Close call" bonus (once per night).
 
 ### Opening your eyes
 
@@ -76,7 +77,7 @@ Not asleep by 6:00 — that's not the end yet, but the next night is harder:
 - you start hearing and seeing things: footsteps across the room, creaks, a whisper behind your ear,
   and sometimes a silhouette by the window that vanishes when you blink.
 
-On the other hand, sleep builds faster, points count ×1.5, and sleeping through such a night earns
+On the other hand, sleep builds a little faster, points count ×1.5, and sleeping through such a night earns
 the "On the edge" bonus. **Two sleepless nights in a row — game over.**
 
 ### Ten nights
@@ -91,7 +92,7 @@ New things appear as the nights go on. The morning before such a night drops a h
 | 7 | The phone rings in the hallway. While it rings, you can't hear the creature's footsteps — you're lying blind |
 | 8 | A music box on the nightstand starts playing by itself. While it plays and your eyes are closed, your heart calms down; then it slows and falls silent |
 | 9 | The bedroom door slowly opens by itself and stays open until morning |
-| 10 | **Finale.** You open your eyes — and he doesn't leave: he stands by the window, watching, and your heart calms down half as fast. Fall asleep and it's "Morning. Sunlight." — game complete. Stay awake and the last night repeats, now sleep-deprived |
+| 10 | **Finale.** You open your eyes — and he doesn't leave: he stands by the window, watching, and your heart calms down more slowly. Fall asleep and it's "Morning. Sunlight." — game complete. Stay awake and the last night repeats, now sleep-deprived |
 
 **Morning traces.** From night 2 on, the room is slightly different when the night begins: the door
 is ajar, the wardrobe door stands open with a creak, the chair with the coat has moved closer to the
@@ -140,10 +141,12 @@ You can't move with your eyes closed: moving the mouse or your finger stops slee
   - a speed bonus (full if under 35 seconds);
   - a "no paralysis" bonus;
   - a "brave" bonus — never fixed the blanket.
-- Each night your pulse rises faster and sleep fades faster with your eyes open (twice as fast by night 10).
+- Each night your pulse rises faster and sleep fades faster with your eyes open (×1.2 by night 10).
 - Records are kept for nights and points; a completed game is marked in the main menu.
-- The run is saved at the start of every night. Quit to the menu or minimize the game on your phone
-  (it pauses) — "Continue · night N" restarts that same night with the same score.
+- The run is saved every morning. Minimizing the game on your phone just pauses it.
+- Quitting to the menu in the middle of a night (or closing the game) counts as a sleepless night:
+  "Continue · night N" starts the next night sleep-deprived, and if you were already sleep-deprived,
+  the run is over. Otherwise quitting to the menu would save you from dying.
 
 ---
 
@@ -153,7 +156,7 @@ You can't move with your eyes closed: moving the mouse or your finger stops slee
 - Headphone test: a sound on the left, then on the right.
 - Sleep, pulse and drowsiness bars — for players who find it hard to play by ear alone.
 - Control hints on the first night, vibration on phones.
-- Language: Russian or English (defaults to the system language; switch in Settings).
+- Language: English by default; Russian can be switched on in Settings.
 - Text size 100 / 150 / 200 %. The interface adapts to ultrawide monitors and phone camera notches.
 
 ---
@@ -187,12 +190,13 @@ You can't move with your eyes closed: moving the mouse or your finger stops slee
 | Item | What it does |
 |---|---|
 | **Rebuild Bedroom Scene** | Rebuilds the scene from the models. Manual edits to its objects are lost |
+| **Setup Window Light** | Applies the window light to the open scene without a rebuild: the view outside, the moonlight patch on the bed, light shafts, the moon by the glass, car headlights through the window |
 | **Setup Retro Look** | Generates textures and `Retro_*` materials, imports the models, enables the VHS pass and Point upscaling, then builds the scene |
 | **Build / Windows (itch.io)** | Builds Windows 64-bit into `Builds/itch/windows` for itch.io: no debug symbols, with `.itch.toml` |
 | **Build / Android (itch.io)** | Builds `Builds/itch/android/SleepTight.apk` (requires the Android module in Unity Hub) |
 | **Audio / …** | Records a night for loudness checks, spatial audio demo |
 
-### Debugging in Play mode
+### Debugging (Play mode and Development Build)
 
 - **H** — bars;
 - **X** — show the creature through your eyelids.
