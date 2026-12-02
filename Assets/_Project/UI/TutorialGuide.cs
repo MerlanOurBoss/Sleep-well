@@ -5,10 +5,11 @@ using UnityEngine.UIElements;
 namespace SleepWell
 {
     /// <summary>
-    /// Обучающая ночь (ночь 0): по шагу за раз, следующий — когда игрок сделал то, о чём просили.
-    /// Закрыть глаза → почувствовать сон и сердце → открыть → снова закрыть → открыть плавно →
-    /// поправить одеяло → посмотреть на часы → уснуть. Смерти и паралича в этой ночи нет (NightController.Tutorial).
-    /// Текст — в плашке tutorialLabel; на телефоне — варианты строк с суффиксом Touch.
+    /// The tutorial night (night 0): one step at a time, the next one when the player has done what was asked.
+    /// Close the eyes → feel the sleep and the heart → open → close again → open slowly →
+    /// fix the blanket → look at the clock → fall asleep. No death and no paralysis this night (NightController.Tutorial).
+    /// Before the "fall asleep" step sleep stops short of 100 % (NightController.TutorialSleepAllowed) — the tutorial can't be finished by accident.
+    /// The text is in the tutorialLabel banner; on a phone — string variants with the Touch suffix.
     /// </summary>
     public sealed class TutorialGuide
     {
@@ -49,7 +50,7 @@ namespace SleepWell
                 case Step.Close:
                     if (s == NightState.EyesClosed) step = Step.Hold;
                     break;
-                case Step.Hold:   // сон копится, сердце бьётся громче — пора открывать
+                case Step.Hold:   // sleep builds up, the heart beats louder — time to open
                     if (s != NightState.EyesClosed) step = Step.Close;
                     else if (night.Sleep >= 20f || night.Pulse >= 135f) step = Step.Open;
                     break;
@@ -61,14 +62,14 @@ namespace SleepWell
                     break;
                 case Step.Smooth:
                     if (s == NightState.Opening) { step = Step.Blanket; night.ForceLegOut(); }
-                    else if (s == NightState.EyesOpen) step = Step.CloseAgain;   // открыл резко — ещё раз
+                    else if (s == NightState.EyesOpen) step = Step.CloseAgain;   // opened sharply — once more
                     break;
                 case Step.Blanket:
                     if (!night.LegOut) step = Step.Clock;
                     break;
                 case Step.Clock:
                     clockTime = head != null && head.LookingAtClock ? clockTime + dt : 0f;
-                    if (clockTime > 1f) step = Step.Sleep;
+                    if (clockTime > 1f) { step = Step.Sleep; night.TutorialSleepAllowed = true; }
                     break;
             }
 

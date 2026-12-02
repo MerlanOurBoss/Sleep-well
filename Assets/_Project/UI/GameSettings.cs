@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace SleepWell
 {
-    /// <summary>Настройки игрока и рекорды — между запусками (PlayerPrefs). Громкость сразу уходит в шины AudioBus.</summary>
+    /// <summary>Player settings and records, kept between launches (PlayerPrefs). Volume goes straight to the AudioBus buses.</summary>
     public static class GameSettings
     {
         const string Prefix = "SleepWell.";
@@ -12,43 +12,44 @@ namespace SleepWell
         public static float MonsterVolume { get => Get("Monster", 1f); set { Set("Monster", value); Apply(); } }
         public static float RoomVolume { get => Get("Room", 1f); set { Set("Room", value); Apply(); } }
 
-        /// <summary>Режим доступности из концепта: классические шкалы сна, пульса и дрёмы поверх кадра.</summary>
+        /// <summary>Accessibility mode from the concept: classic sleep, pulse and drowsiness bars over the frame.</summary>
         public static bool Bars { get => GetBool("Bars", false); set => SetBool("Bars", value); }
-        /// <summary>Подсказки управления внизу экрана, пока глаза открыты.</summary>
+        /// <summary>Control hints at the bottom of the screen while the eyes are open.</summary>
         public static bool Hints { get => GetBool("Hints", true); set => SetBool("Hints", value); }
         public static bool Vibration { get => GetBool("Vibration", true); set => SetBool("Vibration", value); }
-        /// <summary>Размер текста: 0 — 100 %, 1 — 150 %, 2 — 200 % (gamedev:game-ui-ux: масштаб до 200 % без потерь).</summary>
+        /// <summary>Text size: 0 — 100 %, 1 — 150 %, 2 — 200 % (gamedev:game-ui-ux: scales up to 200 % without loss).</summary>
         public static int TextScale { get => PlayerPrefs.GetInt(Prefix + "TextScale", 0); set => PlayerPrefs.SetInt(Prefix + "TextScale", Mathf.Clamp(value, 0, 2)); }
 
         public static int BestScore { get => PlayerPrefs.GetInt(Prefix + "BestScore", 0); set => PlayerPrefs.SetInt(Prefix + "BestScore", value); }
         public static int BestNights { get => PlayerPrefs.GetInt(Prefix + "BestNights", 0); set => PlayerPrefs.SetInt(Prefix + "BestNights", value); }
 
-        /// <summary>Обучение пройдено — «Лечь спать» сразу начинает ночь 1.</summary>
+        /// <summary>Tutorial done — "Go to bed" starts night 1 right away.</summary>
         public static bool TutorialDone { get => GetBool("TutorialDone", false); set => SetBool("TutorialDone", value); }
-        /// <summary>Игра пройдена хоть раз (уснул в финальную ночь).</summary>
+        /// <summary>The game was completed at least once (fell asleep on the final night).</summary>
         public static bool Completed { get => GetBool("Completed", false); set => SetBool("Completed", value); }
 
-        /// <summary>Язык интерфейса: «ru» или «en». По умолчанию — по языку системы.</summary>
+        /// <summary>Interface language: "ru" or "en". English by default.</summary>
         public static string Language
         {
-            get => PlayerPrefs.GetString(Prefix + "Language", SystemLanguage());
+            get => PlayerPrefs.GetString(Prefix + "Language", "en");
             set { PlayerPrefs.SetString(Prefix + "Language", value); UiText.Language = value; }
         }
 
-        static string SystemLanguage() => Application.systemLanguage is UnityEngine.SystemLanguage.Russian
-            or UnityEngine.SystemLanguage.Ukrainian or UnityEngine.SystemLanguage.Belarusian ? "ru" : "en";
-
-        // Сохранённый забег: продолжить можно с начала ночи, в которой остановился (свернул игру, вышел в меню).
-        /// <summary>Ночь сохранённого забега; 0 — сохранения нет.</summary>
+        // Saved run: you can continue from the start of the night you stopped at (minimized the game, quit to the menu).
+        /// <summary>Night of the saved run; 0 — no save.</summary>
         public static int SavedNight => PlayerPrefs.GetInt(Prefix + "RunNight", 0);
         public static float SavedScore => PlayerPrefs.GetFloat(Prefix + "RunScore", 0f);
         public static bool SavedDeprived => GetBool("RunDeprived", false);
+        /// <summary>The saved night is already running (saved at its start). If the game closed in the middle of it, the night is interrupted.</summary>
+        public static bool RunInProgress => GetBool("RunInProgress", false);
 
-        public static void SaveRun(int night, float score, bool deprived)
+        /// <param name="inProgress">true — at the start of a night; false — in the morning, the next night hasn't started yet</param>
+        public static void SaveRun(int night, float score, bool deprived, bool inProgress)
         {
             PlayerPrefs.SetInt(Prefix + "RunNight", night);
             PlayerPrefs.SetFloat(Prefix + "RunScore", score);
             SetBool("RunDeprived", deprived);
+            SetBool("RunInProgress", inProgress);
             PlayerPrefs.Save();
         }
 
@@ -57,6 +58,7 @@ namespace SleepWell
             PlayerPrefs.DeleteKey(Prefix + "RunNight");
             PlayerPrefs.DeleteKey(Prefix + "RunScore");
             PlayerPrefs.DeleteKey(Prefix + "RunDeprived");
+            PlayerPrefs.DeleteKey(Prefix + "RunInProgress");
             PlayerPrefs.Save();
         }
 

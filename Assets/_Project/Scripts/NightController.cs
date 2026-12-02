@@ -6,15 +6,15 @@ namespace SleepWell
     public enum NightState { Idle, EyesOpen, EyesClosed, Opening, Paralysis, Microsleep, Morning, Dead }
     public enum DeathCause { None, HeartAttack, Paralysis, NoSleep }
 
-    // Ядро одной ночи: сон, пульс, дрёма, множитель, одеяло, сонный паралич, очки.
-    // Ночь идёт по часам до рассвета. Не уснул к 06:00 — утро без сна, и следующая ночь с недосыпом:
-    // дрёма и пульс с самого начала выше, веки тяжёлые, бывают микросны (глаза закрываются сами, монстр подходит),
-    // часы врут, мерещатся шаги и силуэты (Hallucinations, DigitalClock). Зато сон набирается быстрее, очки ×1.5
-    // и бонус «На пределе». Вторая бессонная ночь подряд — «Ты не спал двое суток».
-    // Финал — ночь SleepTuning.finalNight (10): он не уходит, когда открываешь глаза, а стоит в тени и смотрит,
-    // пульс с открытыми глазами падает вдвое медленнее. Уснул — конец игры («Ты выспался»). Не уснул — финал повторится.
-    // Обучение — ночь 0 (BeginTutorial): смерти и паралича нет, рассвет не наступает, шаги ведёт Tutorial.
-    // Забегом управляет интерфейс (GameUI): BeginRun / BeginTutorial / ResumeRun / NextNight / StopRun; до старта — Idle.
+    // The core of a single night: sleep, pulse, drowsiness, multiplier, blanket, sleep paralysis, score.
+    // The night runs on the clock until dawn. Not asleep by 06:00 — a sleepless morning, and the next night is sleep-deprived:
+    // drowsiness and pulse are higher from the start, the eyelids are heavy, microsleeps happen (the eyes close by themselves, the monster approaches),
+    // the clock lies, footsteps and silhouettes appear (Hallucinations, DigitalClock). In return sleep builds faster, points ×1.5
+    // and the "On the edge" bonus. A second sleepless night in a row — "You haven't slept for two days".
+    // The finale is night SleepTuning.finalNight (10): he doesn't leave when you open your eyes, he stands in the shadow and watches,
+    // and the pulse falls more slowly with open eyes. Fall asleep — the game is over ("Morning. Sunlight."). Don't — the finale repeats.
+    // Tutorial — night 0 (BeginTutorial): no death and no paralysis, dawn never comes, steps are driven by TutorialGuide.
+    // The run is driven by the interface (GameUI): BeginRun / BeginTutorial / ResumeRun / NextNight / StopRun; Idle before the start.
     public class NightController : MonoBehaviour
     {
         [SerializeField] SleepTuning tuning;
@@ -37,39 +37,43 @@ namespace SleepWell
         public int ParalysisHits { get; private set; }
         public float ParalysisTimeLeft { get; private set; }
         public float StateTime { get; private set; }
-        /// <summary>Эта ночь — после ночи без сна.</summary>
+        /// <summary>This night comes after a night without sleep.</summary>
         public bool SleepDeprived { get; private set; }
-        /// <summary>Утро пришло, а игрок так и не уснул (следующая ночь будет с недосыпом).</summary>
+        /// <summary>Morning came and the player never fell asleep (the next night will be sleep-deprived).</summary>
         public bool Sleepless { get; private set; }
-        /// <summary>Обучающая ночь (ночь 0): смерти и паралича нет, рассвет не наступает.</summary>
+        /// <summary>Tutorial night (night 0): no death and no paralysis, dawn never comes.</summary>
         public bool Tutorial { get; private set; }
-        /// <summary>Последняя ночь забега: уснёшь — конец игры.</summary>
+        /// <summary>The last night of the run: fall asleep and the game is over.</summary>
         public bool FinalNight => !Tutorial && Night >= tuning.finalNight;
-        /// <summary>Уснул в финальную ночь — игра пройдена (утро особое).</summary>
+        /// <summary>Fell asleep on the final night — the game is completed (a special morning).</summary>
         public bool Completed => FinalNight && State == NightState.Morning && !Sleepless;
 
-        /// <summary>Глаза сомкнуты — монстр рядом: закрыл сам, плавно открываешь или провалился в микросон.</summary>
+        /// <summary>Eyes shut — the monster is near: closed them yourself, opening slowly, or fell into a microsleep.</summary>
         public bool EyesShut => State == NightState.EyesClosed || State == NightState.Opening || State == NightState.Microsleep;
-        /// <summary>Пульс в покое: после бессонной ночи сердце частит и с открытыми глазами.</summary>
+        /// <summary>Resting pulse: after a sleepless night the heart races even with open eyes.</summary>
         public float RestPulse => tuning.restPulse + (SleepDeprived ? tuning.deprivedRestPulse : 0f);
         float DrowsinessFloor => SleepDeprived ? tuning.deprivedDrowsiness : 0f;
 
-        /// <summary>0 — начало ночи, 1 — рассвет.</summary>
+        /// <summary>0 — start of the night, 1 — dawn.</summary>
         public float NightProgress => Mathf.Clamp01(NightTime / tuning.nightLength);
-        /// <summary>Время на часах, в часах: от nightStartHour до dawnHour.</summary>
+        /// <summary>Time on the clock, in hours: from nightStartHour to dawnHour.</summary>
         public float ClockHours => Mathf.Lerp(tuning.nightStartHour, tuning.dawnHour, NightProgress);
 
         public event Action Beat, EyesClosed, EyesOpened, LegWentOut, LegTouched, BlanketFixed;
         public event Action ParalysisStarted, ParalysisEscaped, Woke, Died;
-        /// <summary>Началась ночь (новая, следующая, продолженная или обучение) — сцена готовит комнату.</summary>
+        /// <summary>A night started (new, next, resumed or tutorial) — the scene prepares the room.</summary>
         public event Action NightStarted;
-        // Для HUD — без опроса каждый кадр (gamedev:game-ui-ux, «Drive the HUD from events»).
+        // For the HUD — no polling every frame (gamedev:game-ui-ux, "Drive the HUD from events").
         public event Action<NightState> StateChanged;
         public event Action<float> MultiplierChanged;
         public event Action<int> ParalysisHitsChanged;
 
         float legTimer, legOutTime, openingTimer, beatPhase, microsleepTimer;
-        bool legTouched, waitRelease, hadParalysis, fixedBlanket, closedOnEdge;
+        bool legTouched, waitRelease, hadParalysis, fixedBlanket, closedOnEdge, edgeTaken;
+
+        /// <summary>The tutorial reached the "fall asleep" step: before it, sleep in the tutorial stops short of 100 % so steps can't be skipped.</summary>
+        public bool TutorialSleepAllowed { get; set; }
+        const float TutorialSleepCap = 90f;
 
         void Start()
         {
@@ -77,7 +81,7 @@ namespace SleepWell
             SetState(NightState.Idle);
         }
 
-        /// <summary>Новый забег с первой ночи.</summary>
+        /// <summary>A new run from the first night.</summary>
         public void BeginRun()
         {
             Night = 1;
@@ -86,7 +90,7 @@ namespace SleepWell
             StartNight();
         }
 
-        /// <summary>Обучающая ночь 0; после неё — ночь 1 с нулевым счётом.</summary>
+        /// <summary>Tutorial night 0; after it — night 1 with a zero score.</summary>
         public void BeginTutorial()
         {
             Night = 0;
@@ -94,10 +98,10 @@ namespace SleepWell
             SleepDeprived = Sleepless = false;
             Tutorial = true;
             StartNight();
-            legTimer = float.MaxValue;   // нога вылезет, когда до неё дойдёт обучение (ForceLegOut)
+            legTimer = float.MaxValue;   // the leg comes out when the tutorial gets to it (ForceLegOut)
         }
 
-        /// <summary>Продолжить сохранённый забег с начала ночи n.</summary>
+        /// <summary>Continue a saved run from the start of night n.</summary>
         public void ResumeRun(int n, float score, bool deprived)
         {
             Night = Mathf.Max(1, n);
@@ -107,7 +111,7 @@ namespace SleepWell
             StartNight();
         }
 
-        /// <summary>Обучение: нога высовывается сейчас.</summary>
+        /// <summary>Tutorial: the leg slips out now.</summary>
         public void ForceLegOut()
         {
             if (LegOut) return;
@@ -115,17 +119,26 @@ namespace SleepWell
             TickLeg(0f);
         }
 
-        /// <summary>Следующая ночь после утра.</summary>
+        /// <summary>The next night after the morning.</summary>
         public void NextNight()
         {
-            if (Tutorial) { Tutorial = false; Night = 1; Score = 0; SleepDeprived = false; }
-            else if (FinalNight && Sleepless) SleepDeprived = true;   // финал надо проспать: та же ночь, но уже с недосыпом
-            else { Night++; SleepDeprived = Sleepless; }
+            PeekNextNight(out int n, out bool deprived);
+            if (Tutorial) { Tutorial = false; Score = 0; }
+            Night = n;
+            SleepDeprived = deprived;
             Sleepless = false;
             StartNight();
         }
 
-        /// <summary>Выйти в меню: всё замирает до следующего BeginRun.</summary>
+        /// <summary>What the next night after this morning will be (for NextNight and the morning save).</summary>
+        public void PeekNextNight(out int night, out bool deprived)
+        {
+            if (Tutorial) { night = 1; deprived = false; }
+            else if (FinalNight && Sleepless) { night = Night; deprived = true; }   // the finale must be slept through: the same night, now sleep-deprived
+            else { night = Night + 1; deprived = Sleepless; }
+        }
+
+        /// <summary>Quit to the menu: everything freezes until the next BeginRun.</summary>
         public void StopRun()
         {
             SleepDeprived = Sleepless = Tutorial = false;
@@ -146,7 +159,8 @@ namespace SleepWell
             ScheduleMicrosleep();
             SetMultiplier(1f);
             LegOut = false;
-            hadParalysis = fixedBlanket = closedOnEdge = false;
+            hadParalysis = fixedBlanket = closedOnEdge = edgeTaken = false;
+            TutorialSleepAllowed = false;
             waitRelease = true;
             ScheduleLeg();
             NightStarted?.Invoke();
@@ -164,7 +178,7 @@ namespace SleepWell
             {
                 case NightState.EyesOpen:
                     if (!Tutorial) NightTime += dt;
-                    // в финал он стоит в тени и смотрит — сердце и с открытыми глазами успокаивается медленно
+                    // in the finale he stands in the shadow and watches — the heart calms down slowly even with open eyes
                     Pulse = Mathf.Max(RestPulse, Pulse - tuning.pulseFallOpen * (FinalNight ? tuning.finalPulseFall : 1f) * dt);
                     Sleep = Mathf.Max(0, Sleep - SleepLossOpen * dt);
                     Drowsiness = Mathf.Max(DrowsinessFloor, Drowsiness - tuning.drowsLoss * dt);
@@ -175,7 +189,7 @@ namespace SleepWell
                     break;
 
                 case NightState.Microsleep:
-                    // Провалился в сон, сам того не желая: не отдыхаешь, а монстр подходит. Очнуться — пробел или касание.
+                    // Fell asleep without meaning to: no rest, and the monster approaches. Wake up — Space or a tap.
                     NightTime += dt;
                     ClosedTime += dt;
                     Pulse += PulseRise * dt;
@@ -195,7 +209,8 @@ namespace SleepWell
                     {
                         float warm = tuning.sleepWarmup > 0 ? Mathf.Clamp01(ClosedTime / tuning.sleepWarmup) : 1f;
                         float rate = tuning.sleepGainClosed * (SleepDeprived ? tuning.deprivedSleepGain : 1f);
-                        float gain = Mathf.Min(100 - Sleep, rate * warm * dt);
+                        float cap = Tutorial && !TutorialSleepAllowed ? TutorialSleepCap : 100f;
+                        float gain = Mathf.Clamp(cap - Sleep, 0f, rate * warm * dt);
                         Sleep += gain;
                         AddScore(gain * tuning.pointsPerSleepPercent * Multiplier);
                     }
@@ -204,15 +219,17 @@ namespace SleepWell
 
                     if (Sleep >= 100) FallAsleep();
                     else if (Pulse >= tuning.deathPulse) Die(DeathCause.HeartAttack);
-                    else if (input.Released)
+                    // Not "released this frame" but "not held": a release during pause or while minimized gets lost,
+                    // and the eyes would stay closed with nothing pressed. A lost release counts as a slow opening (no paralysis).
+                    else if (!input.Held)
                     {
-                        if (input.ReleasedSmooth) { openingTimer = tuning.smoothOpenDelay; SetState(NightState.Opening); }
+                        if (!input.Released || input.ReleasedSmooth) { openingTimer = tuning.smoothOpenDelay; SetState(NightState.Opening); }
                         else SharpOpen();
                     }
                     break;
 
                 case NightState.Opening:
-                    // Плавное открытие: безопасно, но пульс ещё секунду растёт.
+                    // Slow opening: safe, but the pulse keeps rising for another second.
                     NightTime += dt;
                     ClosedTime += dt;
                     Pulse += PulseRise * dt;
@@ -234,18 +251,19 @@ namespace SleepWell
 
             }
 
-            bool awake = State != NightState.Morning && State != NightState.Dead;
+            // Dawn waits during paralysis: otherwise morning pulls you out of it for free. Break free — and it's morning right away.
+            bool awake = State != NightState.Morning && State != NightState.Dead && State != NightState.Paralysis;
             if (awake && !Tutorial && NightTime >= tuning.nightLength)
             {
-                if (SleepDeprived) Die(DeathCause.NoSleep);   // вторая ночь без сна подряд
+                if (SleepDeprived) Die(DeathCause.NoSleep);   // a second night without sleep in a row
                 else SleeplessMorning();
             }
         }
 
-        /// <summary>Прибавка к росту пульса с закрытыми глазами от событий ночи (например, погас свет в коридоре).</summary>
+        /// <summary>Extra pulse rise with closed eyes from night events (e.g. the hallway light went out).</summary>
         public float ExtraPulseRise { get; set; }
 
-        /// <summary>Испуг: сердце ёкает (монстр рванулся, стук в шкафу, зовут по имени).</summary>
+        /// <summary>A scare: the heart skips (the monster lunged, knocking in the wardrobe, your name is called).</summary>
         public void Scare(float bpm)
         {
             if (State == NightState.Idle || State == NightState.Morning || State == NightState.Dead) return;
@@ -262,7 +280,7 @@ namespace SleepWell
         float SleepLossOpen =>
             Mathf.Lerp(tuning.sleepLossOpen, tuning.sleepLossOpenNight10, (Night - 1) / 9f);
 
-        // Пульс задаёт часы сердца: от них звучит сердцебиение.
+        // The pulse drives the heart clock: the heartbeat sounds from it.
         void TickHeart(float dt)
         {
             beatPhase += Pulse / 60f * dt;
@@ -283,7 +301,7 @@ namespace SleepWell
                 LegWentOut?.Invoke();
                 return;
             }
-            // Касание — дело монстра, а он есть только пока глаза закрыты.
+            // The touch is the monster's doing, and he only exists while the eyes are closed.
             if (!EyesShut) return;
             legOutTime += dt;
             if (legTouched || legOutTime < tuning.legTouchDelay) return;
@@ -314,7 +332,9 @@ namespace SleepWell
         void OpenEyes()
         {
             SetMultiplier(1f);
-            if (closedOnEdge) { AddScore(tuning.edgeBonus); closedOnEdge = false; }
+            // "Close call" — once per night and only if you held on: otherwise it gets farmed with quick taps around 160.
+            if (closedOnEdge && !edgeTaken && ClosedTime >= tuning.edgeMinClosed) { AddScore(tuning.edgeBonus); edgeTaken = true; }
+            closedOnEdge = false;
             SetState(NightState.EyesOpen);
             EyesOpened?.Invoke();
         }
@@ -325,12 +345,12 @@ namespace SleepWell
         {
             ClosedTime = 0;
             SetState(NightState.Microsleep);
-            EyesClosed?.Invoke();   // монстр выходит, как будто глаза закрыл сам
+            EyesClosed?.Invoke();   // the monster comes out as if you closed your eyes yourself
         }
 
         void EndMicrosleep()
         {
-            waitRelease = true;     // пробел, которым очнулся, не должен тут же закрыть глаза
+            waitRelease = true;     // the Space press that woke you must not close the eyes right away
             ScheduleMicrosleep();
             SetState(NightState.EyesOpen);
             EyesOpened?.Invoke();
@@ -339,7 +359,7 @@ namespace SleepWell
         void SharpOpen()
         {
             float d = Drowsiness, danger = tuning.dangerDrowsiness;
-            if (d >= danger && !Tutorial)   // в обучении паралича нет
+            if (d >= danger && !Tutorial)   // no paralysis in the tutorial
             {
                 float chance = d >= 100 ? 1f : tuning.paralysisChanceAtDanger + tuning.paralysisChancePer10 * (d - danger) / 10f;
                 if (UnityEngine.Random.value < chance) { StartParalysis(); return; }
@@ -361,23 +381,23 @@ namespace SleepWell
             ParalysisStarted?.Invoke();
         }
 
-        // ------------------------------------------------------------------ дыхание в параличе
-        // Вырваться — дышать ровно, как советуют при настоящем сонном параличе: держать (пробел, палец) — вдох,
-        // отпустить — выдох, в такт подсказке (кольцо в GameUI, звук своего дыхания в SleepAudio). Каждый вдох-выдох
-        // оценивается целиком: совпал на breathSyncNeeded — ровный (минус пульс, плюс к выходу), иначе — сбился
-        // (пульс подскакивает). Долбить кнопку или держать её всё время — совпадение около половины, не засчитается.
+        // ------------------------------------------------------------------ breathing in paralysis
+        // To break free, breathe evenly, as advised for real sleep paralysis: hold (Space, finger) — inhale,
+        // release — exhale, in time with the cue (the ring in GameUI, your own breath sound in SleepAudio). Each breath
+        // is graded as a whole: matched by breathSyncNeeded — even (pulse down, closer to escape), otherwise — off-beat
+        // (pulse jumps). Mashing the button or holding it all the time matches about half — it won't count.
 
-        /// <summary>Пауза перед первым вдохом: успеть понять, что происходит.</summary>
+        /// <summary>Pause before the first inhale: time to understand what's happening.</summary>
         public const float BreathLeadIn = 1f;
-        /// <summary>Время в текущем вдохе-выдохе; меньше нуля — ещё пауза перед первым вдохом.</summary>
+        /// <summary>Time within the current breath; below zero — still the pause before the first inhale.</summary>
         public float BreathTime { get; private set; }
-        /// <summary>Сейчас по подсказке вдох (держать), иначе выдох (отпустить).</summary>
+        /// <summary>The cue says inhale now (hold), otherwise exhale (release).</summary>
         public bool BreathInhale => BreathTime >= 0f && BreathTime < tuning.breathIn;
-        /// <summary>Игрок сейчас дышит в такт.</summary>
+        /// <summary>The player is breathing in time right now.</summary>
         public bool BreathInSync { get; private set; }
-        /// <summary>Начался вдох — сигнал звуку дыхания.</summary>
+        /// <summary>An inhale started — a signal for the breath sound.</summary>
         public event Action BreathStarted;
-        /// <summary>Вдох-выдох оценён: true — ровный.</summary>
+        /// <summary>A breath was graded: true — even.</summary>
         public event Action<bool> BreathGraded;
 
         float breathSync, breathCounted;
@@ -429,12 +449,12 @@ namespace SleepWell
             AddScore(tuning.asleepPoints + tuning.speedBonusMax * speed);
             if (!hadParalysis) AddScore(tuning.noParalysisBonus);
             if (!fixedBlanket) AddScore(tuning.braveBonus);
-            if (SleepDeprived) AddScore(tuning.deprivedBonus);   // «На пределе»
+            if (SleepDeprived) AddScore(tuning.deprivedBonus);   // "On the edge"
             SetState(NightState.Morning);
             Woke?.Invoke();
         }
 
-        // Рассвет, а сна не было: жив, но следующая ночь — с недосыпом.
+        // Dawn, and no sleep: alive, but the next night is sleep-deprived.
         void SleeplessMorning()
         {
             Sleepless = true;
@@ -446,7 +466,7 @@ namespace SleepWell
 
         void Die(DeathCause cause)
         {
-            if (Tutorial) { Pulse = tuning.deathPulse - 25f; return; }   // в обучении сердце выдерживает
+            if (Tutorial) { Pulse = tuning.deathPulse - 25f; return; }   // in the tutorial the heart holds out
 
             Death = cause;
             SetState(NightState.Dead);

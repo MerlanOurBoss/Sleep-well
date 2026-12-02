@@ -17,13 +17,13 @@ MonoBehaviour:
   nightLength: 90
   sleepGainClosed: 5
   sleepLossOpen: 1.5
-  sleepLossOpenNight10: 3
+  sleepLossOpenNight10: 1.8
   sleepWarmup: 3
   restPulse: 70
   deathPulse: 180
   pulseRise: 4
   pulseRiseAccel: 0.5
-  pulseRisePerNight: 0.3
+  pulseRisePerNight: 0.2
   pulseFallOpen: 10
   smoothOpenDelay: 1
   drowsGain: 6
@@ -31,16 +31,25 @@ MonoBehaviour:
   dangerDrowsiness: 60
   paralysisChanceAtDanger: 0.3
   paralysisChancePer10: 0.15
-  paralysisTime: 3
-  paralysisTapsNeeded: 4
-  paralysisPulseRise: 4
-  beatHitWindow: 0.12
+  paralysisTimeLimit: 17
+  paralysisBreaths: 3
+  paralysisRise: 2
+  breathIn: 1.6
+  breathOut: 2.2
+  breathGrace: 0.3
+  breathSyncNeeded: 0.75
+  breathGoodPulse: 10
+  breathBadPulse: 5
   paralysisSleepCost: 15
-  paralysisMissPulse: 3
+  finalNight: 10
+  finalPulseFall: 0.9
   monsterRushScare: 6
   darkPulseRise: 1.5
   knockScare: 8
   callScare: 15
+  phoneMask: 0.2
+  musicBoxCalm: 1.5
+  doorScare: 6
   legOutMin: 6
   legOutMax: 10
   legOutPulseBonus: 2
@@ -58,9 +67,10 @@ MonoBehaviour:
   braveBonus: 200
   edgePulse: 160
   edgeBonus: 500
+  edgeMinClosed: 2
   deprivedDrowsiness: 40
   deprivedRestPulse: 15
-  deprivedSleepGain: 1.3
+  deprivedSleepGain: 1.1
   deprivedScoreMult: 1.5
   deprivedBonus: 500
   microsleepEvery: {x: 12, y: 25}

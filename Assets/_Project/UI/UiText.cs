@@ -3,14 +3,14 @@ using System.Collections.Generic;
 namespace SleepWell
 {
     /// <summary>
-    /// Все строки интерфейса в одном месте (gamedev:game-ui-ux: строки отдельно от вёрстки), русский и английский.
-    /// Ключ — имя элемента в GameUI.uxml или формат. Язык — GameSettings.Language («ru» / «en»); нет строки в
-    /// выбранном языке — берётся русская, нет и её — сам ключ (так пропуск сразу виден).
+    /// All interface strings in one place (gamedev:game-ui-ux: strings separate from layout), English and Russian.
+    /// Key — the element name in GameUI.uxml or a format. Language — GameSettings.Language ("en" / "ru"); a string missing in
+    /// the chosen language falls back to English, and if that is missing too — to the key itself (so a gap is visible at once).
     /// </summary>
     public static class UiText
     {
-        /// <summary>Текущий язык: «ru» или «en».</summary>
-        public static string Language = "ru";
+        /// <summary>Current language: "en" or "ru".</summary>
+        public static string Language = "en";
 
         static readonly Dictionary<string, string> Ru = new()
         {
@@ -31,6 +31,9 @@ namespace SleepWell
             ["resumeButton"] = "Продолжить",
             ["pauseSettingsButton"] = "Настройки",
             ["pauseMenuButton"] = "В главное меню",
+            ["pauseWarning"] = "Выйдешь посреди ночи — она не в счёт:\nбудто ты так и не уснул.",
+            ["forfeitHint"] = "Ночь прервана — ты так и не уснул. Следующая будет тяжелее.",
+            ["forfeitLostHint"] = "Ночь прервана — вторая без сна. Забег окончен.",
 
             ["settingsTitle"] = "Настройки",
             ["masterSlider"] = "Общая громкость",
@@ -52,7 +55,7 @@ namespace SleepWell
             ["finalSleeplessStats"] = "Последнюю ночь надо проспать.\nОна повторится — уже без сил.\nНе уснёшь и в неё — конец.\nВсего: {0}",
             ["tutorialDoneTitle"] = "Обучение пройдено",
             ["tutorialDoneStats"] = "Дальше — по-настоящему:\nсердце может не выдержать,\nа до рассвета десять ночей.",
-            // Намёк перед ночью, где появляется новое (NightEvents)
+            // Teaser before a night that brings something new (NightEvents)
             ["teaser2"] = "Ночью кто-то ходит по коридору.",
             ["teaser4"] = "В шкафу что-то шевелится.",
             ["teaser6"] = "Он знает, как тебя зовут. Не отвечай.",
@@ -94,7 +97,7 @@ namespace SleepWell
             ["barPulse"] = "Пульс",
             ["barDrowsiness"] = "Дрёма",
 
-            // Обучение (ночь 0). Варианты для телефона — с суффиксом Touch.
+            // Tutorial (night 0). Phone variants have the Touch suffix.
             ["tutClose"] = "Закрой глаза: держи пробел",
             ["tutCloseTouch"] = "Закрой глаза: держи палец на экране",
             ["tutHold"] = "Тепло под веками — это сон, он копится.\nСердце громче — он подходит ближе.",
@@ -129,6 +132,9 @@ namespace SleepWell
             ["resumeButton"] = "Resume",
             ["pauseSettingsButton"] = "Settings",
             ["pauseMenuButton"] = "Main menu",
+            ["pauseWarning"] = "Leave in the middle of the night and it won't count:\nas if you never fell asleep.",
+            ["forfeitHint"] = "Night interrupted — you never fell asleep. The next one will be harder.",
+            ["forfeitLostHint"] = "Night interrupted — the second one without sleep. The run is over.",
 
             ["settingsTitle"] = "Settings",
             ["masterSlider"] = "Master volume",
@@ -206,12 +212,12 @@ namespace SleepWell
             ["tutSleep"] = "Now fall asleep: fill up your sleep.\nHe won't touch you here.",
         };
 
-        static Dictionary<string, string> Current => Language == "en" ? En : Ru;
+        static Dictionary<string, string> Current => Language == "ru" ? Ru : En;
 
-        public static bool Has(string key) => Current.ContainsKey(key) || Ru.ContainsKey(key);
+        public static bool Has(string key) => Current.ContainsKey(key) || En.ContainsKey(key);
 
         public static string Get(string key) =>
-            Current.TryGetValue(key, out var s) ? s : Ru.TryGetValue(key, out var ru) ? ru : key;
+            Current.TryGetValue(key, out var s) ? s : En.TryGetValue(key, out var en) ? en : key;
 
         public static string Format(string key, params object[] args) => string.Format(Get(key), args);
     }

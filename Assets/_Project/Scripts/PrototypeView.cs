@@ -3,9 +3,9 @@ using UnityEngine.InputSystem;
 
 namespace SleepWell
 {
-    // Камера и «тело» игрока: поворот головы (HeadTurn) и дрожь от пульса, высунутая нога, кассета VHS,
-    // которая нервничает вместе с игроком. Всё, что рисуется поверх кадра, — в GameUI (UI Toolkit).
-    // Отладка: H — шкалы (режим доступности), X — монстр сквозь веки.
+    // The player's camera and "body": head turn (HeadTurn) and pulse tremor, the leg sticking out, the VHS tape
+    // that gets nervous along with the player. Everything drawn over the frame lives in GameUI (UI Toolkit).
+    // Debug (editor and Development Build): H — bars (accessibility mode), X — the monster through the eyelids.
     public class PrototypeView : MonoBehaviour
     {
         [SerializeField] NightController night;
@@ -22,8 +22,8 @@ namespace SleepWell
         {
             night.LegTouched += Kick;
             night.ParalysisStarted += Kick;
-            night.Died += Kick;          // смерть — срыв кассеты вместе с криком
-            night.ParalysisEscaped += Kick;   // вырвался из паралича — он пропадает в срыве трекинга
+            night.Died += Kick;          // death — the tape tears along with the scream
+            night.ParalysisEscaped += Kick;   // broke out of paralysis — he vanishes in a tracking glitch
         }
 
         void OnDisable()
@@ -40,7 +40,9 @@ namespace SleepWell
 
         void Update()
         {
-            var kb = Keyboard.current;
+            // Debug — editor and Development Build only (isDebugBuild is true in both):
+            // X in a release would be a cheat (the monster through the eyelids).
+            var kb = Debug.isDebugBuild ? Keyboard.current : null;
             if (kb != null && kb.hKey.wasPressedThisFrame) GameSettings.Bars = !GameSettings.Bars;
             if (kb != null && kb.xKey.wasPressedThisFrame) monster.Xray = !monster.Xray;
 
@@ -48,21 +50,21 @@ namespace SleepWell
             glitchKick = Mathf.MoveTowards(glitchKick, 0, dt * 1.5f);
             leg.SetActive(night.LegOut);
 
-            // Кассета нервничает вместе с игроком: пульс — дрожь строк, паралич и касание — срыв трекинга.
+            // The tape gets nervous with the player: pulse — line jitter, paralysis and the touch — a tracking glitch.
             if (look != null)
             {
                 look.Stress = Fear;
-                // в параличе помехи слабые: чёрный силуэт над тобой не должен тонуть в шуме
+                // light interference in paralysis: the black silhouette over you must not drown in noise
                 look.Glitch = Mathf.Max(glitchKick, night.State == NightState.Paralysis ? 0.12f : 0f);
             }
 
-            // Дрожание камеры от пульса; в параличе тело и камера замирают.
+            // Camera shake from the pulse; in paralysis the body and the camera freeze.
             float amp = night.State == NightState.Paralysis ? 0 : Fear * Fear * 1.5f;
             float t = Time.time * 7f;
             shake = Quaternion.Euler((Mathf.PerlinNoise(t, 0) - 0.5f) * 2 * amp, (Mathf.PerlinNoise(0, t) - 0.5f) * 2 * amp, 0);
         }
 
-        // Поворот головы считает HeadTurn в Update; камеру ставим после всех Update.
+        // HeadTurn computes the head turn in Update; we place the camera after all Updates.
         void LateUpdate()
         {
             cam.transform.localRotation = head.Look * shake;

@@ -3,29 +3,29 @@ using UnityEngine;
 
 namespace SleepWell
 {
-    // Новое с номером ночи — чтобы после третьей ночи было чего бояться, кроме цифр:
-    //   • с 2-й — шаги за дверью, и свет в коридоре гаснет. Пока темно, пульс с закрытыми глазами растёт быстрее;
-    //   • с 4-й — стук изнутри шкафа. Если глаза закрыты, сердце ёкает;
-    //   • с 6-й — зовёт шёпотом у самого уха. Откроешь глаза в ответ — он стоит у кровати, и сердце подскакивает.
-    //     Учит: когда зовут — не открывай;
-    //   • с 7-й — в коридоре звонит телефон: пока звонит, шагов монстра не слышно (шина глохнет), лежишь вслепую;
-    //   • с 8-й — на тумбочке сама заводится шкатулка: пока играет, а глаза закрыты, сердце успокаивается.
-    //     Она замедляется и смолкает — тогда снова тихо и страшно;
-    //   • с 9-й — дверь в комнату медленно открывается сама (RoomTraces) и стоит открытой до утра.
-    // Перед ночью, где появляется новое, утренний экран намекает (UiText teaser2/4/6/7/8/9 и teaserFinal).
+    // Something new with each night number — so after night three there's more to fear than numbers:
+    //   • from night 2 — footsteps behind the door, and the hallway light goes out. While it's dark the pulse rises faster with closed eyes;
+    //   • from night 4 — knocking inside the wardrobe. If the eyes are closed, the heart skips;
+    //   • from night 6 — a whisper calls right at your ear. Open your eyes in response — he stands by the bed, and the heart jumps.
+    //     Teaches: when you're called, don't open;
+    //   • from night 7 — a phone rings in the hallway: while it rings, the monster's footsteps can't be heard (the bus is muted), you lie blind;
+    //   • from night 8 — a music box on the nightstand starts by itself: while it plays and the eyes are closed, the heart calms down.
+    //     It slows down and falls silent — then it's quiet and scary again;
+    //   • from night 9 — the bedroom door slowly opens by itself (RoomTraces) and stays open until morning.
+    // Before a night that brings something new, the morning screen drops a hint (UiText teaser2/4/6/7/8/9 and teaserFinal).
     public class NightEvents : MonoBehaviour
     {
         public const int DarkFrom = 2, KnockFrom = 4, CallFrom = 6, PhoneFrom = 7, MusicBoxFrom = 8, DoorFrom = 9;
-        /// <summary>Ночи, перед которыми утром есть намёк на новое.</summary>
+        /// <summary>Nights that get a morning hint about something new.</summary>
         public static readonly int[] NewAt = { DarkFrom, KnockFrom, CallFrom, PhoneFrom, MusicBoxFrom, DoorFrom };
 
         [SerializeField] NightController night;
         [SerializeField] Hallucinations visions;
-        [Tooltip("Свет из коридора под дверью — гаснет")]
+        [Tooltip("Hallway light under the door — goes out")]
         [SerializeField] Light hallLight;
-        [Tooltip("Дверь в комнату (открывается с 9-й ночи)")]
+        [Tooltip("The bedroom door (opens from night 9)")]
         [SerializeField] RoomTraces room;
-        [Tooltip("Где он стоит, если открыть глаза на зов (ступни)")]
+        [Tooltip("Where he stands if you open your eyes when called (feet)")]
         [SerializeField] Vector3 callSpot = new(-0.55f, 0f, 1.3f);
 
         static readonly Vector3 BehindDoor = new(-2.2f, 0.05f, 1.4f), Wardrobe = new(1.6f, 1.1f, 0.7f),
@@ -48,7 +48,7 @@ namespace SleepWell
             doorCreak = ProceduralAudio.Creak(1);
             source = SoundEmitter.Create(null, "Audio_NightEvents", BehindDoor, Bus.Monster, spatial: true, minDistance: 0.4f);
             source.transform.SetParent(transform, true);
-            // телефон и шкатулка — звуки комнаты, их маскировка не трогает
+            // the phone and the music box are room sounds, the masking doesn't touch them
             phone = SoundEmitter.Create(null, "Audio_Phone", Corridor, Bus.Room, spatial: true, minDistance: 0.6f);
             phone.transform.SetParent(transform, true);
             musicBox = SoundEmitter.Create(null, "Audio_MusicBox", Nightstand, Bus.Room, spatial: true, minDistance: 0.3f);
@@ -60,12 +60,26 @@ namespace SleepWell
         {
             night.EyesOpened += OnEyesOpened;
             night.NightStarted += ResetNight;
+            night.StateChanged += OnStateChanged;
         }
 
         void OnDisable()
         {
             night.EyesOpened -= OnEyesOpened;
             night.NightStarted -= ResetNight;
+            night.StateChanged -= OnStateChanged;
+            AudioBus.SetMask(Bus.Monster, 1f);
+        }
+
+        // Morning, death or quitting to the menu — the night is over: the phone doesn't ring on the morning screen, footsteps don't play out.
+        void OnStateChanged(NightState s)
+        {
+            if (s != NightState.Morning && s != NightState.Dead && s != NightState.Idle) return;
+            StopAllCoroutines();
+            hallDark = boxPlaying = false;
+            phone.Stop();
+            source.Stop();
+            musicBox.Stop();
             AudioBus.SetMask(Bus.Monster, 1f);
         }
 
@@ -80,7 +94,7 @@ namespace SleepWell
             darkTimer = Random.Range(15f, 30f);
             knockTimer = Random.Range(20f, 35f);
             callTimer = Random.Range(25f, 40f);
-            phoneTimer = Random.Range(20f, 40f);    // телефон и дверь — по разу за ночь
+            phoneTimer = Random.Range(20f, 40f);    // the phone and the door — once per night
             boxTimer = Random.Range(12f, 30f);
             doorTimer = Random.Range(20f, 45f);
             callWindow = 0f;
@@ -91,7 +105,7 @@ namespace SleepWell
             bool running = Running;
             int n = night.Tutorial ? 0 : night.Night;
 
-            // Свет в коридоре гаснет и загорается плавно; пока темно — пульс растёт быстрее. Шкатулка — наоборот.
+            // The hallway light goes out and comes back smoothly; while it's dark the pulse rises faster. The music box does the opposite.
             dark = Mathf.MoveTowards(dark, running && hallDark ? 1f : 0f, Time.deltaTime * 2f);
             if (hallLight != null) hallLight.intensity = hallIntensity * (1f - dark);
             night.ExtraPulseRise = !running ? 0f
@@ -114,19 +128,19 @@ namespace SleepWell
             if (n >= DoorFrom && doorTimer > 0f && (doorTimer -= dt) <= 0f) OpenDoor();
         }
 
-        // Звонит телефон: пять звонков, и пока звенит — его шагов не слышно.
+        // The phone rings: five rings, and while it rings his footsteps can't be heard.
         IEnumerator Phone()
         {
             AudioBus.SetMask(Bus.Monster, night.Tuning.phoneMask);
             for (int i = 0; i < 5; i++)
             {
                 phone.PlayOneShot(ring, 0.8f);
-                yield return new WaitForSeconds(3f);   // звонок 1 с, пауза 2 с
+                yield return new WaitForSeconds(3f);   // ring 1 s, pause 2 s
             }
             AudioBus.SetMask(Bus.Monster, 1f);
         }
 
-        // Шкатулка: играет, замедляется (ниже и реже) и смолкает.
+        // Music box: plays, slows down (lower and sparser) and falls silent.
         IEnumerator MusicBox()
         {
             boxPlaying = true;
@@ -135,8 +149,8 @@ namespace SleepWell
             musicBox.pitch = 1f;
             musicBox.volume = 0.5f;
             musicBox.Play();
-            float t = 0f, length = lullaby.length / 0.86f;   // средняя высота ~0.86
-            while (t < length)   // по времени, а не по isPlaying: на паузе звук «не играет», а шкатулка не должна кончаться
+            float t = 0f, length = lullaby.length / 0.86f;   // average pitch ~0.86
+            while (t < length)   // by time, not by isPlaying: on pause the sound "isn't playing", but the music box must not end
             {
                 t += Time.deltaTime;
                 musicBox.pitch = Mathf.Lerp(1f, 0.72f, t / length);
@@ -146,7 +160,7 @@ namespace SleepWell
             boxPlaying = false;
         }
 
-        // Дверь медленно открывается со скрипом; если глаза закрыты — слышишь только скрип.
+        // The door slowly opens with a creak; if the eyes are closed you only hear the creak.
         void OpenDoor()
         {
             doorTimer = 0f;
@@ -167,12 +181,12 @@ namespace SleepWell
         {
             hallDark = true;
             darkTimer = Random.Range(30f, 45f);
-            for (int i = 0; i < 3; i++)                       // кто-то подошёл к двери…
+            for (int i = 0; i < 3; i++)                       // someone came up to the door…
             {
                 PlayAt(steps, BehindDoor + new Vector3(0f, 0f, 0.6f - 0.3f * i), 0.6f);
                 yield return new WaitForSeconds(0.55f);
             }
-            yield return new WaitForSeconds(Random.Range(12f, 18f));   // …и стоит в темноте
+            yield return new WaitForSeconds(Random.Range(12f, 18f));   // …and stands in the dark
             hallDark = false;
             PlayAt(steps, BehindDoor + new Vector3(0f, 0f, -0.6f), 0.4f);
         }
@@ -195,7 +209,7 @@ namespace SleepWell
             callWindow = 2.5f;
         }
 
-        // Открыл глаза на зов — он стоит у кровати.
+        // Opened the eyes when called — he stands by the bed.
         void OnEyesOpened()
         {
             if (callWindow <= 0f) return;

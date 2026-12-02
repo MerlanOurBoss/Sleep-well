@@ -6,15 +6,15 @@ using UnityEngine.UIElements;
 namespace SleepWell
 {
     /// <summary>
-    /// Весь интерфейс игры (UI Toolkit, GameUI.uxml/uss) по gamedev:game-ui-ux:
-    ///   • один масштаб — GamePanelSettings (1920×1080, подгонка по ширине и высоте 0.5);
-    ///   • важное — внутри безопасной зоны (вырез, скруглённые углы), пересчёт при смене размера;
-    ///   • экраны — стек: титульный, игра, пауза, настройки, утро, проигрыш; ввод — только у верхнего,
-    ///     нижний выключен (фокус из модального окна не уходит), при закрытии фокус возвращается;
-    ///   • при открытии экрана фокус на первой кнопке — меню проходится с геймпада и клавиатуры;
-    ///   • HUD обновляется по событиям NightController, а не опросом.
-    /// Ещё здесь: обучающая ночь (TutorialGuide), финал (экран «Утро. Солнце.»), продолжение забега с начала ночи
-    /// (GameSettings.SaveRun — в начале каждой ночи; сворачивание на телефоне ставит паузу), язык (UiText).
+    /// The whole game interface (UI Toolkit, GameUI.uxml/uss) per gamedev:game-ui-ux:
+    ///   • one scale — GamePanelSettings (1920×1080, match width and height 0.5);
+    ///   • what matters is inside the safe area (notch, rounded corners), recomputed on resize;
+    ///   • screens are a stack: title, game, pause, settings, morning, game over; only the top one takes input,
+    ///     the one below is disabled (focus doesn't leave a modal), focus returns on close;
+    ///   • when a screen opens, focus goes to the first button — menus work with a gamepad and a keyboard;
+    ///   • the HUD updates on NightController events, not by polling.
+    /// Also here: the tutorial night (TutorialGuide), the finale (the "Morning. Sunlight." screen), continuing a run from the start of a night
+    /// (GameSettings.SaveRun — at the start of every night; minimizing on a phone pauses), language (UiText).
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class GameUI : MonoBehaviour
@@ -41,7 +41,7 @@ namespace SleepWell
         bool paused;
         InputAction cancel;
 
-        // ------------------------------------------------------------------ подключение
+        // ------------------------------------------------------------------ wiring
         void OnEnable()
         {
             night.Beat += OnBeat;
@@ -132,16 +132,16 @@ namespace SleepWell
             Bind("retryButton", () => { Pop(); night.BeginRun(); });
             Bind("gameOverMenuButton", ToTitle);
             Bind("textSizeButton", CycleTextSize);
-            root.Q("quitButton").EnableInClassList("hidden", Application.isMobilePlatform);   // на телефоне выходят системной кнопкой
+            root.Q("quitButton").EnableInClassList("hidden", Application.isMobilePlatform);   // on a phone you quit with the system button
             BindSettings();
-            // Полоса прокрутки скрыта: список листают пальцем или колесом, а с геймпада — фокусом, за которым едет прокрутка.
+            // The scrollbar is hidden: the list is scrolled with a finger or the wheel, and with a gamepad — by focus, which the scroll follows.
             var settingsList = root.Q<ScrollView>("settingsList");
-            // ScrollTo без стандартной темы недокручивает на ~36 px — считаем смещение сами по разметке строки.
+            // ScrollTo without the default theme falls ~36 px short — we compute the offset ourselves from the row layout.
             settingsList.RegisterCallback<FocusInEvent>(e =>
             {
-                // v.parent у элементов ScrollView — сам ScrollView; настоящий родитель строки — contentContainer, layout уже в его координатах.
+                // v.parent of ScrollView items is the ScrollView itself; the row's real parent is contentContainer, layout is already in its coordinates.
                 var v = e.target as VisualElement;
-                while (v != null && v.hierarchy.parent != settingsList.contentContainer) v = v.hierarchy.parent;   // фокус может прийти во вложенный элемент поля
+                while (v != null && v.hierarchy.parent != settingsList.contentContainer) v = v.hierarchy.parent;   // focus may land in a nested part of the field
                 if (v == null) return;
                 float top = v.layout.yMin - v.resolvedStyle.marginTop, bottom = v.layout.yMax + v.resolvedStyle.marginBottom;
                 float view = settingsList.contentViewport.layout.height;
@@ -152,22 +152,28 @@ namespace SleepWell
             });
 
             fx = new ScreenEffects(effectsLayer);
-            barsJob = root.schedule.Execute(UpdateBars).Every(100);   // непрерывные шкалы — 10 раз в секунду, не каждый кадр
+            barsJob = root.schedule.Execute(UpdateBars).Every(100);   // continuous bars — 10 times a second, not every frame
             cancel = InputSystem.actions?.FindAction("UI/Cancel");
+
+            // Frame rate: on PC — by the monitor (without VSync the GPU would spin hundreds of frames), on a phone — 60
+            // (Android keeps 30 by default).
+            if (Application.isMobilePlatform) Application.targetFrameRate = 60;
+            else QualitySettings.vSyncCount = 1;
 
             GameSettings.Apply();
             ApplyTexts();
             ApplyTextScale();
             ApplyBars();
-            OnMultiplierChanged(night.Multiplier);   // события не повторяют начальное значение
+            OnMultiplierChanged(night.Multiplier);   // events don't repeat the initial value
             ResetTo(titleScreen);
+            ForfeitNight();   // the previous launch closed in the middle of a night
             UpdateRecord();
         }
 
         void Bind(string name, System.Action action) => root.Q<Button>(name).clicked += action;
 
-        // Все неизменные надписи — из таблицы строк по имени элемента; заново при смене языка.
-        static readonly string[] LabelKeys = { "gameTitle", "titleHint", "pauseTitle", "settingsTitle", "deprivedLabel", "barSleep", "barPulse",
+        // All static labels come from the string table by element name; again on language change.
+        static readonly string[] LabelKeys = { "gameTitle", "titleHint", "pauseTitle", "pauseWarning", "settingsTitle", "deprivedLabel", "barSleep", "barPulse",
                                                "barDrowsiness", "endingTitle", "endingText", "endingCredits" };
         static readonly string[] ButtonKeys = { "startButton", "tutorialButton", "headphonesButton", "settingsButton", "quitButton", "resumeButton",
                                                 "pauseSettingsButton", "pauseMenuButton", "backButton", "nextNightButton", "morningMenuButton",
@@ -195,15 +201,15 @@ namespace SleepWell
             ApplyTexts();
         }
 
-        // ------------------------------------------------------------------ стек экранов
+        // ------------------------------------------------------------------ screen stack
         void Push(VisualElement screen)
         {
             if (stack.Count > 0)
             {
                 var below = stack[^1];
                 if (below.focusController?.focusedElement is Focusable f) lastFocus[below] = f;
-                below.SetEnabled(false);                 // фокус и клики не уходят ниже модального окна
-                Hide(below);                             // нижний экран не просвечивает; сама сцена и эффекты — не в стеке, их видно
+                below.SetEnabled(false);                 // focus and clicks don't go below the modal
+                Hide(below);                             // the screen below doesn't show through; the scene and effects aren't in the stack, they stay visible
             }
             stack.Add(screen);
             Show(screen);
@@ -235,7 +241,7 @@ namespace SleepWell
         static void Show(VisualElement s)
         {
             s.RemoveFromClassList("screen--hidden");
-            s.schedule.Execute(() => s.AddToClassList("screen--shown"));   // через кадр — чтобы сработал переход прозрачности
+            s.schedule.Execute(() => s.AddToClassList("screen--shown"));   // a frame later — so the opacity transition runs
         }
 
         static void Hide(VisualElement s)
@@ -252,8 +258,8 @@ namespace SleepWell
 
         VisualElement Top => stack.Count > 0 ? stack[^1] : null;
 
-        // ------------------------------------------------------------------ ход игры
-        // Первый раз «Лечь спать» начинает с обучения.
+        // ------------------------------------------------------------------ game flow
+        // The first "Go to bed" starts with the tutorial.
         void StartRun()
         {
             if (!GameSettings.TutorialDone) { StartTutorial(); return; }
@@ -277,13 +283,31 @@ namespace SleepWell
             night.ResumeRun(n, GameSettings.SavedScore, GameSettings.SavedDeprived);
         }
 
-        // Каждая настоящая ночь сохраняется в начале: свернул игру или вышел в меню — продолжишь с неё же.
+        // Every real night is saved at its start marked "in progress"; in the morning — the next night without the mark.
         void OnNightStarted()
         {
-            if (!night.Tutorial) GameSettings.SaveRun(night.Night, night.Score, night.SleepDeprived);
+            if (!night.Tutorial) GameSettings.SaveRun(night.Night, night.Score, night.SleepDeprived, inProgress: true);
         }
 
-        // Телефон свернули посреди ночи — пауза (и сохранение уже есть с начала ночи).
+        // The night was interrupted (quit to the menu or the game closed mid-night) — it doesn't count, like a sleepless one: the next
+        // is sleep-deprived, and if this one already was — the run is over. Otherwise quitting to the menu would save you from dying.
+        // Minimizing the game on a phone and coming back isn't an interruption: it's just a pause.
+        void ForfeitNight()
+        {
+            if (!GameSettings.RunInProgress) return;
+            int n = GameSettings.SavedNight;
+            float score = GameSettings.SavedScore;
+            bool lost = GameSettings.SavedDeprived;
+            if (lost)
+            {
+                RecordBest(n - 1, Mathf.RoundToInt(score), out _);
+                GameSettings.ClearRun();
+            }
+            else GameSettings.SaveRun(n >= night.Tuning.finalNight ? n : n + 1, score, true, inProgress: false);
+            titleHint.text = UiText.Get(lost ? "forfeitLostHint" : "forfeitHint");
+        }
+
+        // The phone was minimized mid-night — pause (and the save from the start of the night is already there).
         void OnApplicationPause(bool pausedByOs)
         {
             if (!pausedByOs) return;
@@ -292,30 +316,41 @@ namespace SleepWell
             GameSettings.Save();
         }
 
+        // PC: switched to another window (Alt+Tab) — pause too. Not in the editor: it would get in the way of debugging.
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused && !Application.isEditor) OnApplicationPause(true);
+        }
+
         void ToTitle()
         {
             SetPaused(false);
+            ForfeitNight();
             night.StopRun();
             ResetTo(titleScreen);
             UpdateRecord();
-            FocusFirst(titleScreen);   // «Продолжить» могла только что появиться — фокус на первую видимую кнопку
+            FocusFirst(titleScreen);   // "Continue" may have just appeared — focus the first visible button
         }
 
         void SetPaused(bool value)
         {
             if (paused == value) return;
-            if (value && night.State == NightState.Dead) return;   // пока он над лицом, а экран проигрыша ещё впереди
+            if (value && night.State == NightState.Dead) return;   // while he's over your face and the game over screen is still ahead
             paused = value;
             Time.timeScale = value ? 0f : 1f;
             AudioListener.pause = value;
-            if (night != null) night.enabled = !value;   // ни пробел, ни касание не закроют глаза под меню паузы
-            if (value) Push(pauseScreen);
+            if (night != null) night.enabled = !value;   // neither Space nor a tap closes the eyes under the pause menu
+            if (value)
+            {
+                root.Q("pauseWarning").EnableInClassList("hidden", night.Tutorial);   // the tutorial may be interrupted
+                Push(pauseScreen);
+            }
             else if (Top == pauseScreen) Pop();
         }
 
         void OnMorning()
         {
-            // Обучение пройдено — дальше ночь 1 по-настоящему.
+            // Tutorial done — next comes night 1 for real.
             if (night.Tutorial)
             {
                 GameSettings.TutorialDone = true;
@@ -330,7 +365,7 @@ namespace SleepWell
             }
 
             RecordBest(night.Night, Mathf.RoundToInt(night.Score), out bool record);
-            // Уснул в последнюю ночь — конец игры.
+            // Fell asleep on the last night — the end of the game.
             if (night.Completed)
             {
                 GameSettings.Completed = true;
@@ -340,7 +375,7 @@ namespace SleepWell
                 return;
             }
 
-            // Утро без сна — серый рассвет и предупреждение; уснул после бессонной ночи — «На пределе».
+            // A sleepless morning — a grey dawn and a warning; fell asleep after a sleepless night — "On the edge".
             bool sleepless = night.Sleepless;
             morningScreen.EnableInClassList("menu--morning", !sleepless);
             morningScreen.EnableInClassList("menu--dawn", sleepless);
@@ -353,7 +388,10 @@ namespace SleepWell
                                                   Mathf.RoundToInt(night.NightScore), Mathf.RoundToInt(night.Score));
                 if (night.SleepDeprived) morningStats.text += "\n" + UiText.Get("deprivedBonus");
             }
-            // Намёк на то, что появится следующей ночью.
+            // Morning came — "Continue" from the menu will start the next night, with the points for this one.
+            night.PeekNextNight(out int saveNight, out bool saveDeprived);
+            GameSettings.SaveRun(saveNight, night.Score, saveDeprived, inProgress: false);
+            // A hint about what will appear next night.
             int next = night.Night + 1;
             if (!night.FinalNight)
             {
@@ -366,7 +404,7 @@ namespace SleepWell
 
         void OnDied()
         {
-            GameSettings.ClearRun();   // умер — продолжать нечего
+            GameSettings.ClearRun();   // died — nothing to continue
             int slept = night.Night - 1;
             RecordBest(slept, Mathf.RoundToInt(night.Score), out bool record);
             bool dawnDeath = night.Death == DeathCause.NoSleep;
@@ -380,8 +418,8 @@ namespace SleepWell
             });
             gameOverStats.text = UiText.Format("gameOverStats", slept, Mathf.RoundToInt(night.Score));
             gameOverRecord.text = record ? UiText.Get("newRecord") : RecordText();
-            // Сердце или паралич — сначала полторы секунды он над лицом (Monster), потом экран проигрыша.
-            // HUD (пауза, шкалы, подсказки) в этот момент убираем: ничего не должно стоять между тобой и ним.
+            // Heart or paralysis — first a second and a half of him over your face (Monster), then the game over screen.
+            // The HUD (pause, bars, hints) is hidden at this moment: nothing should stand between you and him.
             Hide(hud);
             if (dawnDeath) Push(gameOverScreen);
             else root.schedule.Execute(() => { if (night.State == NightState.Dead && Top == hud) Push(gameOverScreen); }).ExecuteLater(1600);
@@ -398,7 +436,7 @@ namespace SleepWell
         static string RecordText() => UiText.Format("recordLabel", GameSettings.BestNights, GameSettings.BestScore)
                                       + (GameSettings.Completed ? UiText.Get("completedMark") : "");
 
-        // Рекорд и «Продолжить · ночь N» на титульном экране.
+        // The record and "Continue · night N" on the title screen.
         void UpdateRecord()
         {
             recordLabel.text = RecordText();
@@ -408,19 +446,19 @@ namespace SleepWell
             if (saved > 0) continueButton.text = UiText.Format("continueButton", saved);
         }
 
-        // ------------------------------------------------------------------ HUD по событиям
+        // ------------------------------------------------------------------ HUD from events
         void OnBeat() => fx?.OnBeat();
 
         void OnStateChanged(NightState s)
         {
             if (hintLabel == null) return;
-            // В первую ночь: с открытыми глазами — управление, с закрытыми — как читать то, что под веками.
+            // On the first night: with open eyes — the controls, with closed eyes — how to read what's under the eyelids.
             bool hints = GameSettings.Hints && (s == NightState.EyesOpen || s == NightState.EyesClosed) && night.Night == 1;
             bool touchOnly = Touchscreen.current != null && Keyboard.current == null;
             hintLabel.EnableInClassList("hidden", !hints);
             if (hints) hintLabel.text = UiText.Get(s == NightState.EyesClosed ? "hintClosed" : touchOnly ? "hintTouch" : "hintKeyboard");
             deprivedLabel.EnableInClassList("hidden", !night.SleepDeprived || s == NightState.Idle);
-            // Микросон — та же плашка, что у паралича: что нажать, чтобы очнуться.
+            // Microsleep — the same banner as paralysis: what to press to wake up.
             if (s == NightState.Microsleep)
             {
                 paralysisPrompt.text = UiText.Get(touchOnly ? "microsleepTouch" : "microsleepKeyboard");
@@ -451,7 +489,7 @@ namespace SleepWell
                                                  UiText.Get(touchOnly ? "breathControlTouch" : "breathControlKeyboard"));
         }
 
-        // Кольцо дыхания в параличе — непрерывная анимация, поэтому каждый кадр (только пока паралич).
+        // The breathing ring in paralysis is a continuous animation, hence every frame (only during paralysis).
         void UpdateBreathGuide()
         {
             if (night.State != NightState.Paralysis) return;
@@ -477,7 +515,7 @@ namespace SleepWell
 
         void UpdateBars()
         {
-            barsPanel.EnableInClassList("hidden", !GameSettings.Bars);   // H в отладке переключает и без экрана настроек
+            barsPanel.EnableInClassList("hidden", !GameSettings.Bars);   // H in debug toggles it even without the settings screen
             barsToggle.SetValueWithoutNotify(GameSettings.Bars);
             if (!GameSettings.Bars || night == null) return;
             var t = night.Tuning;
@@ -488,7 +526,7 @@ namespace SleepWell
             barsInfo.text = $"{minutes / 60:00}:{minutes % 60:00} · {UiText.Get("barPulse")} {night.Pulse:0} · ×{night.Multiplier:0.0}";
         }
 
-        // ------------------------------------------------------------------ настройки
+        // ------------------------------------------------------------------ settings
         void BindSettings()
         {
             BindSlider("masterSlider", GameSettings.Master, v => GameSettings.Master = v);
@@ -528,7 +566,7 @@ namespace SleepWell
             textSizeButton.text = UiText.Format("textSizeButton", k == 0 ? "100 %" : k == 1 ? "150 %" : "200 %");
         }
 
-        // Проверка наушников: стук слева, потом справа (тем же 3D-звуком, что в игре).
+        // Headphone check: a knock on the left, then on the right (with the same 3D sound as in the game).
         AudioSource testSound;
         AudioClip testClip;
 
@@ -553,7 +591,7 @@ namespace SleepWell
             root.schedule.Execute(() => titleHint.text = UiText.Get("titleHint")).StartingIn(2400);
         }
 
-        // ------------------------------------------------------------------ каждый кадр: эффекты, безопасная зона, пауза
+        // ------------------------------------------------------------------ every frame: effects, safe area, pause
         void Update()
         {
             if (root == null) return;
@@ -574,7 +612,7 @@ namespace SleepWell
             else if (top == settingsScreen) Pop();
         }
 
-        // Безопасная зона: только при смене размера или выреза, не каждый кадр.
+        // Safe area: only when the size or the notch changes, not every frame.
         void ApplySafeArea(float w, float h)
         {
             var safe = Screen.safeArea;
@@ -590,7 +628,7 @@ namespace SleepWell
             st.paddingBottom = safe.yMin / size.y * h;
         }
 
-        // Нажатие по кнопке, ползунку или переключателю — интерфейсу, не игре. Пока открыто меню — всё ему.
+        // A press on a button, slider or toggle goes to the interface, not the game. While a menu is open, everything goes to it.
         bool PointerOverUi(Vector2 screenPos)
         {
             if (root?.panel == null) return false;

@@ -60,6 +60,7 @@
                 <ui:Button name="resumeButton" class="menu-button" />
                 <ui:Button name="pauseSettingsButton" class="menu-button" />
                 <ui:Button name="pauseMenuButton" class="menu-button" />
+                <ui:Label name="pauseWarning" class="subtitle" />
             </ui:VisualElement>
 
             <ui:VisualElement name="settingsScreen" class="screen menu screen--hidden">
