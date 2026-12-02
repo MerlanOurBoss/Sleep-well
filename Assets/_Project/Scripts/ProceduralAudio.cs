@@ -3,13 +3,13 @@ using UnityEngine;
 
 namespace SleepWell
 {
-    // Звуки-заглушки, синтезированные в коде. На вертикальном срезе заменить на записи (бинауральный микрофон на подушке).
+    // Placeholder sounds synthesized in code. For the vertical slice, replace with recordings (a binaural mic on the pillow).
     public static class ProceduralAudio
     {
         const int Rate = 44100;
         static System.Random Rng = new System.Random(7);
 
-        // Свой шум на каждый дубль: take 0..N даёт разные, но повторяемые варианты (вариативность по audio-design).
+        // Own noise per take: take 0..N gives different but repeatable variants (variation per audio-design).
         static void Seed(int salt, int take) => Rng = new System.Random(salt * 97 + take * 31 + 7);
 
         static float Noise() => (float)(Rng.NextDouble() * 2 - 1);
@@ -27,7 +27,7 @@ namespace SleepWell
             return clip;
         }
 
-        // Затухающий низкий удар с падающим тоном.
+        // A decaying low thump with a falling pitch.
         static void Thump(float[] d, float start, float amp, float f0, float decay)
         {
             double phase = 0;
@@ -57,7 +57,7 @@ namespace SleepWell
             }
         });
 
-        // Скрип дверцы / пружин: дрожащая пила с плавающим тоном.
+        // A door / spring creak: a trembling saw wave with a wandering pitch.
         public static AudioClip Creak(int take = 0) => Build("creak_" + take, 0.9f, d =>
         {
             Seed(2, take);
@@ -90,7 +90,7 @@ namespace SleepWell
             }
         });
 
-        // Вдох-выдох. growl > 0 — хрип монстра.
+        // Inhale-exhale. growl > 0 — the monster's rasp.
         public static AudioClip Breath(string name, float cutoff, float growl) => Build(name, 3f, d =>
         {
             float y = 0, a = Lp(cutoff);
@@ -144,7 +144,7 @@ namespace SleepWell
             }
         });
 
-        // Стук костяшками по дереву (в шкафу): короткий удар повыше и щелчок.
+        // Knuckles knocking on wood (in the wardrobe): a short higher thump and a click.
         public static AudioClip Knock(int take = 0) => Build("knock_" + take, 0.2f, d =>
         {
             Seed(5, take);
@@ -152,7 +152,7 @@ namespace SleepWell
             for (int i = 0; i < d.Length; i++) d[i] += 0.6f * Noise() * Mathf.Exp(-i / (float)Rate * 400f);
         });
 
-        // Звонок старого дискового телефона: два звонка-чашки (700 и 920 Гц) под молоточек 22 Гц, 1 с звона.
+        // An old rotary phone ring: two bells (700 and 920 Hz) under a 22 Hz hammer, 1 s of ringing.
         public static AudioClip PhoneRing() => Build("phone_ring", 1.1f, d =>
         {
             for (int i = 0; i < d.Length; i++)
@@ -165,10 +165,10 @@ namespace SleepWell
             }
         });
 
-        // Музыкальная шкатулка: колыбельная из 16 нот — щипок гребёнки (синус с обертоном, быстрое затухание).
+        // Music box: a 16-note lullaby — a plucked comb tooth (a sine with an overtone, fast decay).
         public static AudioClip MusicBox() => Build("music_box", 9f, d =>
         {
-            // ми-соль-ля-соль, ми-соль-ля-соль, до-си-ля-соль, ля-соль-ми-ре (вторая октава)
+            // E-G-A-G, E-G-A-G, C-B-A-G, A-G-E-D (second octave)
             float[] notes = { 659f, 784f, 880f, 784f, 659f, 784f, 880f, 784f, 1047f, 988f, 880f, 784f, 880f, 784f, 659f, 587f };
             const float step = 0.55f;
             for (int n = 0; n < notes.Length; n++)
@@ -184,7 +184,7 @@ namespace SleepWell
             }
         });
 
-        // Крик над лицом в момент смерти: визг, падающий с 900 до 150 Гц, с хрипом.
+        // The scream over the face at the moment of death: a shriek falling from 900 to 150 Hz, with a rasp.
         public static AudioClip Stinger() => Build("stinger", 1.4f, d =>
         {
             Seed(6, 0);
@@ -201,7 +201,34 @@ namespace SleepWell
             }
         });
 
-        // Гудение в ушах при параличе.
+        // A car outside, a seamless 3 s loop: a low engine rumble (harmonics of 33⅓ Hz — a whole number of cycles in the loop)
+        // and tire hiss on asphalt. CarLights moves it along the street and bends the pitch (Doppler).
+        public static AudioClip CarEngine() => Build("car_engine", 3f, d =>
+        {
+            Seed(8, 0);
+            int fade = Rate / 2, n = d.Length;
+            var hiss = new float[n + fade];
+            float lo = 0, hi = 0, aLo = Lp(1400f), aHi = Lp(180f);
+            for (int i = 0; i < hiss.Length; i++)
+            {
+                float x = Noise();
+                lo += aLo * (x - lo);
+                hi += aHi * (lo - hi);
+                hiss[i] = lo - hi;   // band 180–1400 Hz
+            }
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                // the tail of the noise is crossfaded into its head — no click at the loop point
+                float h = i < fade ? Mathf.Lerp(hiss[n + i], hiss[i], i / (float)fade) : hiss[i];
+                float f = 2f * Mathf.PI * (100f / 3f) * t;
+                float rumble = Mathf.Sin(f) + 0.6f * Mathf.Sin(2f * f) + 0.35f * Mathf.Sin(3f * f + 0.5f) + 0.2f * Mathf.Sin(5f * f);
+                rumble *= 0.8f + 0.2f * Mathf.Sin(2f * Mathf.PI * t / 1.5f);   // the engine breathes a little (2 cycles per loop)
+                d[i] = 0.55f * rumble + 1.2f * h;
+            }
+        });
+
+        // Ringing in the ears during paralysis.
         public static AudioClip Hum() => Build("hum", 2f, d =>
         {
             for (int i = 0; i < d.Length; i++)

@@ -2,29 +2,29 @@ using UnityEngine;
 
 namespace SleepWell
 {
-    // К утру в комнате светлеет: луна в окне сменяется серым рассветом, окно и общий свет становятся ярче.
-    // Ведёт NightController.NightProgress; новая ночь — снова темно.
+    // Toward morning the room gets lighter: the moon in the window gives way to a grey dawn, the ambient light gets brighter,
+    // the sky outside turns grey and the windows in the building across go dark (the Window View shader, the _Dawn parameter).
+    // Driven by NightController.NightProgress; a new night — dark again.
     public class DawnLight : MonoBehaviour
     {
         [SerializeField] NightController night;
         [SerializeField] RetroLook look;
         [SerializeField] Light moon;
         [SerializeField] Renderer windowGlass;
-        [Tooltip("С какой доли ночи начинает светать")]
+        [Tooltip("At which share of the night dawn starts")]
         [SerializeField, Range(0f, 1f)] float dawnStart = 0.45f;
         [SerializeField] Color dawnLightColor = new(0.85f, 0.82f, 0.88f);
         [SerializeField] float dawnIntensity = 4.5f;
         [SerializeField] float dawnRange = 8f;
         [SerializeField] Color dawnAmbient = new(0.3f, 0.3f, 0.35f);
-        [SerializeField] Color dawnWindow = new(0.78f, 0.76f, 0.84f);
 
-        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        static readonly int DawnId = Shader.PropertyToID("_Dawn");
 
-        Color moonColor, ambient, windowColor;
+        Color moonColor, ambient;
         float moonIntensity, moonRange;
         MaterialPropertyBlock block;
 
-        /// <summary>0 — ночь, 1 — рассвет.</summary>
+        /// <summary>0 — night, 1 — dawn.</summary>
         public float Dawn { get; private set; }
 
         void Start()
@@ -33,8 +33,7 @@ namespace SleepWell
             moonIntensity = moon.intensity;
             moonRange = moon.range;
             ambient = look.Ambient;
-            windowColor = windowGlass.sharedMaterial.GetColor(BaseColorId);
-            block = new MaterialPropertyBlock();  // не трогаем сам материал: правки в Play mode записались бы в ассет
+            block = new MaterialPropertyBlock();  // don't touch the material itself: Play mode edits would be written into the asset
         }
 
         void Update()
@@ -46,7 +45,7 @@ namespace SleepWell
             moon.range = Mathf.Lerp(moonRange, dawnRange, t);
             look.Ambient = Color.Lerp(ambient, dawnAmbient, t);
             windowGlass.GetPropertyBlock(block);
-            block.SetColor(BaseColorId, Color.Lerp(windowColor, dawnWindow, t));
+            block.SetFloat(DawnId, t);
             windowGlass.SetPropertyBlock(block);
         }
 

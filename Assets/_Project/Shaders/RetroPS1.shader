@@ -1,24 +1,25 @@
-// Картинка как на первой PlayStation:
-// - вершины прилипают к сетке низкого разрешения — модели мелко дрожат при движении камеры;
-// - текстуры без коррекции перспективы (аффинные) — плывут и гнутся на больших полигонах;
-// - свет считается по вершинам (Гуро), без теней; цвет вершин — темнота углов (её считает RetroMesh);
-// - текстуры без сглаживания, цвет 15-битный с фирменным дизерингом 4×4.
-// Свет, туман и сетку задаёт RetroLook (глобальные параметры _Retro*), а не освещение URP.
+// A picture like on the first PlayStation:
+// - vertices snap to a low-resolution grid — models jitter slightly as the camera moves;
+// - textures without perspective correction (affine) — they swim and bend on large polygons;
+// - lighting is per vertex (Gouraud), without shadows; vertex color — corner darkness (computed by RetroMesh);
+//   the exception is the moonlight patch from the window (WindowLight): it's per pixel so the window cross shows;
+// - unfiltered textures, 15-bit color with the signature 4×4 dithering.
+// Light, fog and the grid are set by RetroLook (global _Retro* parameters), not by URP lighting.
 Shader "SleepWell/Retro PS1"
 {
     Properties
     {
-        [MainTexture] _BaseMap ("Текстура", 2D) = "white" {}
-        [MainColor] _BaseColor ("Цвет", Color) = (1, 1, 1, 1)
-        [HDR] _EmissionColor ("Свечение", Color) = (0, 0, 0, 0)
-        _Lit ("Освещение: 0 — без света (чёрный силуэт)", Range(0, 1)) = 1
-        _Gloss ("Блик по вершинам (эмаль, хром)", Range(0, 2)) = 0
-        _Affine ("Аффинные текстуры: насколько плывут", Range(0, 1)) = 1
-        _Wave ("Рябь по воде, м", Range(0, 0.03)) = 0
-        _Fog ("Туман", Range(0, 1)) = 1
-        [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Отсечение граней (Off — двусторонний)", Float) = 2
-        [Toggle(_ALPHATEST_ON)] _AlphaClip ("Вырез по альфе текстуры (по альфе)", Float) = 0
-        _Cutoff ("Порог выреза: выше — меньше остаётся", Range(0, 1)) = 0.5
+        [MainTexture] _BaseMap ("Texture", 2D) = "white" {}
+        [MainColor] _BaseColor ("Color", Color) = (1, 1, 1, 1)
+        [HDR] _EmissionColor ("Emission", Color) = (0, 0, 0, 0)
+        _Lit ("Lighting: 0 — unlit (black silhouette)", Range(0, 1)) = 1
+        _Gloss ("Per-vertex highlight (enamel, chrome)", Range(0, 2)) = 0
+        _Affine ("Affine textures: how much they swim", Range(0, 1)) = 1
+        _Wave ("Water ripple, m", Range(0, 0.03)) = 0
+        _Fog ("Fog", Range(0, 1)) = 1
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Face culling (Off — two-sided)", Float) = 2
+        [Toggle(_ALPHATEST_ON)] _AlphaClip ("Alpha cutout (by texture alpha)", Float) = 0
+        _Cutoff ("Cutout threshold: higher — less remains", Range(0, 1)) = 0.5
     }
 
     SubShader
@@ -30,7 +31,7 @@ Shader "SleepWell/Retro PS1"
         #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 
         TEXTURE2D(_BaseMap);
-        SAMPLER(retro_point_repeat_sampler); // всегда без сглаживания, что бы ни стояло в импорте
+        SAMPLER(retro_point_repeat_sampler); // always unfiltered, whatever the import settings say
 
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
@@ -46,15 +47,54 @@ Shader "SleepWell/Retro PS1"
             half _Cutoff;
         CBUFFER_END
 
-        // Задаёт RetroLook.
-        float4 _RetroSnap;        // xy — сетка вершин в пикселях, z — 1 включено
-        float4 _RetroDither;      // x — 1 включено, y — сила
+        // Set by RetroLook.
+        float4 _RetroSnap;        // xy — vertex grid in pixels, z — 1 enabled
+        float4 _RetroDither;      // x — 1 enabled, y — strength
         half4 _RetroAmbient;
         half4 _RetroFogColor;
-        float4 _RetroFogParams;   // x — начало, y — конец, z — максимум
+        float4 _RetroFogParams;   // x — start, y — end, z — maximum
         float _RetroLightCount;
-        float4 _RetroLightPos[4];   // xyz — где, w — радиус
-        half4 _RetroLightColor[4];  // rgb — цвет × яркость
+        float4 _RetroLightPos[4];   // xyz — position, w — range
+        half4 _RetroLightColor[4];  // rgb — color × intensity
+        // The moon through the window (set by WindowLight): light only where the moon is visible through the glass — the window patch
+        // with the mullion shadow on the bed and floor. No real shadows: walls and furniture don't block the beam.
+        float4 _RetroWindowDir;       // xyz — where the light goes (normalized), w — z of the glass
+        half4 _RetroWindowColor;      // rgb — color × intensity; zero — off
+        float4 _RetroWindowPanes[4];  // panes: xMin, yMin, xMax, yMax
+        // Headlights of a car on the street below (set by CarLights): the same trick, but from a point — the window patch
+        // with the cross lands on the ceiling and crawls against the car's motion.
+        float4 _RetroCarPos;          // xyz — the headlights outside, w — 1 while a car is passing
+        half4 _RetroCarColor;         // rgb — color × intensity right now
+
+        // Is the point on the glass plane inside one of the panes (and not on the frame)? soft — penumbra width in meters
+        // on the glass: the moon is small (sharp edges), headlights are wide (soft edges).
+        half InsidePanes(float2 hit, float soft)
+        {
+            half inside = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                float4 r = _RetroWindowPanes[i];
+                float2 lo = hit - r.xy, hi = r.zw - hit;
+                float d = min(min(lo.x, lo.y), min(hi.x, hi.y));   // distance inside the pane, negative outside
+                inside = max(inside, smoothstep(-soft, soft, d));
+            }
+            return inside;
+        }
+
+        half3 WindowLight(float3 p, float3 n)
+        {
+            half3 light = 0;
+            float3 toLight = -_RetroWindowDir.xyz;
+            float t = (_RetroWindowDir.w - p.z) / max(toLight.z, 1e-3);   // how far to the glass plane
+            if (toLight.z > 1e-3 && t > 0.0)
+                light += _RetroWindowColor.rgb * InsidePanes(p.xy + toLight.xy * t, 0.004) * saturate(dot(n, toLight)) * saturate(1.0 - t / 6.0);
+
+            float3 toCar = _RetroCarPos.xyz - p;
+            float s = (_RetroWindowDir.w - p.z) / max(toCar.z, 1e-3);      // share of the way to the car where the glass is
+            if (_RetroCarPos.w > 0.5 && toCar.z > 1e-3 && s > 0.0 && s < 1.0)
+                light += _RetroCarColor.rgb * InsidePanes(p.xy + toCar.xy * s, 0.02) * saturate(dot(n, normalize(toCar)));
+            return light;
+        }
 
         struct Attributes
         {
@@ -71,7 +111,7 @@ Shader "SleepWell/Retro PS1"
             return p;
         }
 
-        // Вершины прилипают к пикселям низкого разрешения.
+        // Vertices snap to the pixels of the low resolution.
         float4 Snap(float4 cs)
         {
             if (_RetroSnap.z < 0.5 || cs.w <= 0.001) return cs;
@@ -95,11 +135,13 @@ Shader "SleepWell/Retro PS1"
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
-                float3 uvw : TEXCOORD0;       // uv·w и w: после деления — линейно по экрану, как на PS1
-                float2 uv : TEXCOORD1;        // обычные, с перспективой
-                half4 light : TEXCOORD2;      // rgb — свет, a — туман
+                float3 uvw : TEXCOORD0;       // uv·w and w: after the divide — linear in screen space, as on the PS1
+                float2 uv : TEXCOORD1;        // regular, perspective-correct
+                half4 light : TEXCOORD2;      // rgb — light, a — fog
                 half3 spec : TEXCOORD3;
-                half3 tint : TEXCOORD4;       // цвет вершин
+                half3 tint : TEXCOORD4;       // vertex color
+                float3 posWS : TEXCOORD5;     // for the window light patch — it's per pixel, otherwise the window cross can't be drawn
+                half3 normalWS : TEXCOORD6;
             };
 
             static const float Ps1Dither[16] = { -4, 0, -3, 1, 2, -2, 3, -1, -3, 1, -4, 0, 3, -1, 2, -2 };
@@ -123,7 +165,7 @@ Shader "SleepWell/Retro PS1"
                     float atten = saturate(1.0 - d / _RetroLightPos[i].w);
                     half3 c = _RetroLightColor[i].rgb * (atten * atten);
                     float ndl = dot(n, l);
-                    ndl = _Cull < 0.5 ? abs(ndl) : saturate(ndl); // двусторонние (шторка) светятся с обеих сторон
+                    ndl = _Cull < 0.5 ? abs(ndl) : saturate(ndl); // two-sided ones (the curtain) are lit from both sides
                     diffuse += c * ndl;
                     spec += c * pow(saturate(dot(n, normalize(l + viewDir))), 20.0) * _Gloss;
                 }
@@ -138,10 +180,12 @@ Shader "SleepWell/Retro PS1"
                 o.light = half4(diffuse, fog * _RetroFogParams.z * _Fog);
                 o.spec = spec;
                 o.tint = v.color.rgb;
+                o.posWS = posWS;
+                o.normalWS = n;
                 return o;
             }
 
-            // 15-битный цвет PS1: 5 бит на канал, перед округлением — матрица дизеринга 4×4.
+            // PS1 15-bit color: 5 bits per channel, a 4×4 dither matrix before rounding.
             half3 Ps1Color(half3 linearColor, float2 pixel)
             {
                 if (_RetroDither.x < 0.5) return linearColor;
@@ -160,14 +204,15 @@ Shader "SleepWell/Retro PS1"
                 clip(texc.a * _BaseColor.a - _Cutoff);
             #endif
                 half3 col = texc.rgb * _BaseColor.rgb * i.tint;
-                col = col * lerp(1.0, i.light.rgb, _Lit) + i.spec * _Lit + _EmissionColor.rgb;
+                half3 light = i.light.rgb + WindowLight(i.posWS, normalize(i.normalWS));
+                col = col * lerp(1.0, light, _Lit) + i.spec * _Lit + _EmissionColor.rgb;
                 col = lerp(col, _RetroFogColor.rgb, i.light.a * _Lit);
                 return half4(Ps1Color(col, i.positionCS.xy), 1.0);
             }
             ENDHLSL
         }
 
-        // Глубина для эффектов URP, которым она нужна. Вершины прилипают так же, как в основном проходе.
+        // Depth for URP effects that need it. Vertices snap the same way as in the main pass.
         Pass
         {
             Name "DepthOnly"

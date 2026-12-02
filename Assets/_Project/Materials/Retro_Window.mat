@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Retro_Window
-  m_Shader: {fileID: 4800000, guid: f9f733bbaea046942ba53f2176917324, type: 3}
+  m_Shader: {fileID: 4800000, guid: 70eb29b7ea02dcf48be972a57984cc71, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -24,21 +24,25 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
+        m_Texture: {fileID: 2800000, guid: e1d1d52e92f2c004fa4f914cc95a6293, type: 3}
+        m_Scale: {x: 0.8333333, y: 0.9090909}
+        m_Offset: {x: 0.3333333, y: -0.8636363}
     m_Ints: []
     m_Floats:
     - _Affine: 1
     - _AlphaClip: 0
     - _Cull: 2
     - _Cutoff: 0.5
+    - _Dawn: 0
     - _Fog: 1
     - _Gloss: 0
     - _Lit: 0
     - _Wave: 0
     m_Colors:
-    - _BaseColor: {r: 0.22, g: 0.3, b: 0.52, a: 1}
+    - _BaseColor: {r: 1.8, g: 1.8, b: 1.8, a: 1}
+    - _DawnSkyHigh: {r: 0.5, g: 0.53999996, b: 0.6399999, a: 1}
+    - _DawnSkyLow: {r: 0.72, g: 0.7, b: 0.74, a: 1}
+    - _DawnSolid: {r: 0.15999997, g: 0.15999997, b: 0.18999997, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
