@@ -1,195 +1,198 @@
-# Спи спокойно
+# Sleep Tight
 
-*English version — [README.en.md](README.en.md).*
+*Русская версия — [README.md](README.md).*
 
-Хоррор-аркада от первого лица для телефона и ПК. Ты лежишь в кровати в тёмной советской спальне
-и пытаешься уснуть до рассвета. Пока глаза закрыты, сон набирается, но рядом кто-то есть.
-Его не видно, только слышно, и чем чаще бьётся сердце, тем ближе он к кровати.
+A first-person horror arcade game for phone and PC. You lie in bed in a dark Soviet-era bedroom
+and try to fall asleep before dawn. While your eyes are closed, sleep builds up — but someone is
+in the room. You can't see him, only hear him, and the faster your heart beats, the closer he gets
+to the bed.
 
-Забег — десять ночей. Каждая следующая страшнее, а десятая — последняя: проспи её, и игра пройдена.
+A run is ten nights. Each one is scarier than the last, and the tenth is the final one: sleep
+through it and you've beaten the game.
 
-Играть лучше в наушниках: весь звук объёмный (свой бинауральный синтез), и по шагам, скрипу
-и шёпоту слышно, где существо.
-
----
-
-## Как играть
-
-Ночь идёт по электронным часам на тумбочке, с 01:00 до 06:00, около полутора минут.
-Задача — уснуть до рассвета, то есть набрать 100 % сна.
-
-| Состояние | Что происходит |
-|---|---|
-| **Глаза закрыты** | Сон набирается, но пульс растёт, и всё быстрее, чем дольше не открываешь. Растёт дрёма. Существо выходит из шкафа или из-под кровати и идёт к тебе. |
-| **Глаза открыты** | Пульс успокаивается, существо исчезает. Но сон тает, а время идёт. |
-
-Вся игра — это решение, сколько ещё можно не открывать глаза.
-
-### Пульс и существо
-
-- Чем выше пульс, тем ближе существо: шкаф → середина комнаты → край кровати → над лицом.
-- Пульс 180 — сердце не выдержало, конец.
-- Если закрыть глаза при пульсе выше 160 и открыть их живым, дают бонус «на грани».
-
-### Как открывать глаза
-
-- **Резко** — мгновенно и безопасно для пульса. Но если дрёма высокая (60 % и выше),
-  можно провалиться в **сонный паралич**.
-- **Плавно** — сначала щёлочка, потом веки раскрываются. Паралича не будет, но около секунды
-  пульс ещё растёт.
-
-### Сонный паралич
-
-Кадр синеет, тело не двигается, а он стоит в комнате и смотрит на тебя. Вырваться можно, только **успокоив дыхание**, как советуют
-при настоящем сонном параличе. Вверху экрана кольцо: растёт — вдох (держи пробел или палец),
-сжимается — выдох (отпусти). Слышно и своё дыхание, по нему тоже можно дышать.
-
-- Ровный вдох-выдох (совпал с кольцом на три четверти) успокаивает сердце и приближает выход.
-- Сбился — кольцо краснеет, пульс подскакивает. Долбить кнопку или держать её всё время бесполезно.
-- Чем выше пульс, тем он ближе: от изножья обходит кровать и наклоняется к лицу. Дышишь ровно — отступает.
-- Три ровных вдоха — свободен: дрёма сбрасывается, но 15 % сна теряется.
-- На всё около 17 секунд, можно сбиться один раз. Не успел или сердце не выдержало — конец.
-
-### Одеяло
-
-Время от времени нога высовывается из-под одеяла, и это слышно по шороху. Пока нога снаружи,
-пульс растёт быстрее. Если пролежать так с закрытыми глазами 5 секунд, существо схватит за ногу
-и пульс прыгнет. Поправить одеяло можно и с закрытыми глазами, но это стоит немного сна.
-
-### Часы
-
-На часы можно посмотреть, чтобы понять, сколько осталось до рассвета. Голова поворачивается
-к тумбочке, пока держишь кнопку, и обзор сужается, чтобы цифры читались.
-
-### Недосып
-
-Не уснул к 06:00 — это ещё не конец, но следующая ночь будет тяжелее:
-
-- веки тяжёлые и прикрывают кадр, моргаешь чаще;
-- дрёма с самого начала 40 % и ниже не опускается, пульс в покое выше;
-- **микросны**: глаза сами закрываются на несколько секунд, а существо подходит.
-  Очнуться можно пробелом или касанием;
-- часы врут: показывают другое время, «88:88» или гаснут;
-- мерещится: шаги через комнату, скрип, шёпот за ухом, а иногда силуэт у окна,
-  который пропадает, стоит моргнуть.
-
-Зато сон набирается быстрее, очки идут ×1.5, и за сон в такую ночь дают бонус «На пределе».
-**Две бессонные ночи подряд — конец.**
-
-### Десять ночей
-
-С номером ночи появляется новое. Утром перед такой ночью на экране — намёк.
-
-| С ночи | Что происходит |
-|---|---|
-| 2 | Шаги за дверью, и свет в коридоре гаснет. Пока темно, пульс с закрытыми глазами растёт быстрее |
-| 4 | Стук изнутри шкафа — если глаза закрыты, сердце ёкает |
-| 6 | Зовёт шёпотом у самого уха. Откроешь глаза в ответ — он стоит у кровати, и пульс подскакивает |
-| 7 | В коридоре звонит телефон. Пока звенит, шагов существа не слышно — лежишь вслепую |
-| 8 | На тумбочке сама заводится шкатулка. Пока играет, а глаза закрыты, сердце успокаивается; потом она замедляется и смолкает |
-| 9 | Дверь в комнату медленно открывается сама и стоит открытой до утра |
-| 10 | **Финал.** Открываешь глаза — а он не уходит: стоит у окна и смотрит, и сердце успокаивается вдвое медленнее. Уснёшь — «Утро. Солнце.», игра пройдена. Не уснёшь — последняя ночь повторится, уже с недосыпом |
-
-**Утренние следы.** Со 2-й ночи комната к началу ночи чуть не та: дверь приоткрыта, дверца шкафа
-распахнута со скрипом, стул с пальто стоит ближе к кровати, люстра качается без ветра. Ничего не происходит —
-просто жутко. В финал — всё сразу.
-
-### Обучение
-
-Первый раз «Лечь спать» начинает с обучающей ночи: закрыть глаза, понять, что значит тепло под веками
-и громкое сердце, открыть резко и плавно, поправить одеяло, посмотреть на часы, уснуть. Здесь
-нельзя умереть и нет паралича. Пройти ещё раз — кнопка «Обучение» в главном меню.
-
-### Как проиграть
-
-- сердце не выдержало (пульс 180);
-- не вырвался из сонного паралича;
-- не спал двое суток.
+Best played with headphones: all sound is spatial (custom binaural synthesis), so footsteps,
+creaks and whispers tell you where the creature is.
 
 ---
 
-## Управление
+## How to play
 
-| Действие | ПК | Телефон |
+The night runs on the digital clock on the nightstand, from 1:00 to 6:00 — about a minute and a half.
+The goal is to fall asleep before dawn, i.e. fill your sleep to 100 %.
+
+| State | What happens |
+|---|---|
+| **Eyes closed** | Sleep builds up, but your pulse rises — faster the longer you keep them shut. Drowsiness grows. The creature comes out of the wardrobe or from under the bed and walks toward you. |
+| **Eyes open** | Your pulse calms down and the creature is gone. But sleep fades and time keeps running. |
+
+The whole game is one decision: how much longer can you keep your eyes shut?
+
+### Pulse and the creature
+
+- The higher your pulse, the closer he is: wardrobe → middle of the room → edge of the bed → over your face.
+- Pulse 180 — your heart gives out, game over.
+- Close your eyes with a pulse above 160 and open them alive to earn the "on the edge" bonus.
+
+### Opening your eyes
+
+- **Snap open** — instant and safe for your pulse. But if drowsiness is high (60 % or more),
+  you can fall into **sleep paralysis**.
+- **Open slowly** — first a slit, then the eyelids part. No paralysis, but your pulse keeps
+  rising for about a second.
+
+### Sleep paralysis
+
+The picture turns blue, your body won't move, and he is standing in the room, looking at you.
+The only way out is to **calm your breathing**, as people advise for real sleep paralysis.
+A ring sits at the top of the screen: growing — breathe in (hold Space or your finger),
+shrinking — breathe out (release). You can also hear your own breathing and follow it by ear.
+
+- An even breath (matching the ring at least three quarters of the time) calms your heart and brings you closer to escape.
+- Lose the rhythm and the ring turns red, your pulse jumps. Mashing the button or holding it down does nothing.
+- The higher your pulse, the closer he comes: from the foot of the bed, around it, and down over your face. Breathe evenly and he backs away.
+- Three even breaths and you're free: drowsiness resets, but you lose 15 % of your sleep.
+- You have about 17 seconds and can slip once. Run out of time or let your heart give out — game over.
+
+### The blanket
+
+Every now and then your leg slips out from under the blanket — you hear the rustle. While it's
+out, your pulse rises faster. Keep your eyes closed for 5 seconds like that and the creature grabs
+your leg, and your pulse jumps. You can fix the blanket with your eyes closed, but it costs some sleep.
+
+### The clock
+
+Look at the clock to see how long is left until dawn. Your head turns to the nightstand while you
+hold the button, and your view narrows so the digits are readable.
+
+### Sleep deprivation
+
+Not asleep by 6:00 — that's not the end yet, but the next night is harder:
+
+- heavy eyelids cover part of the view, and you blink more often;
+- drowsiness starts at 40 % and never drops below it; your resting pulse is higher;
+- **microsleeps**: your eyes close on their own for a few seconds while the creature closes in.
+  Wake up with Space or a tap;
+- the clock lies: it shows the wrong time, "88:88", or goes dark;
+- you start hearing and seeing things: footsteps across the room, creaks, a whisper behind your ear,
+  and sometimes a silhouette by the window that vanishes when you blink.
+
+On the other hand, sleep builds faster, points count ×1.5, and sleeping through such a night earns
+the "On the edge" bonus. **Two sleepless nights in a row — game over.**
+
+### Ten nights
+
+New things appear as the nights go on. The morning before such a night drops a hint.
+
+| From night | What happens |
+|---|---|
+| 2 | Footsteps behind the door, and the hallway light goes out. While it's dark, your pulse rises faster with your eyes closed |
+| 4 | Knocking from inside the wardrobe — with your eyes closed, your heart skips |
+| 6 | A whisper right at your ear calls you. Open your eyes in response and he's standing by the bed — your pulse jumps |
+| 7 | The phone rings in the hallway. While it rings, you can't hear the creature's footsteps — you're lying blind |
+| 8 | A music box on the nightstand starts playing by itself. While it plays and your eyes are closed, your heart calms down; then it slows and falls silent |
+| 9 | The bedroom door slowly opens by itself and stays open until morning |
+| 10 | **Finale.** You open your eyes — and he doesn't leave: he stands by the window, watching, and your heart calms down half as fast. Fall asleep and it's "Morning. Sunlight." — game complete. Stay awake and the last night repeats, now sleep-deprived |
+
+**Morning traces.** From night 2 on, the room is slightly different when the night begins: the door
+is ajar, the wardrobe door stands open with a creak, the chair with the coat has moved closer to the
+bed, the ceiling lamp sways with no draft. Nothing happens — it's just wrong. On the final night,
+all of it at once.
+
+### Tutorial
+
+The first time you press "Go to bed", a tutorial night starts: close your eyes, learn what the warmth
+under your eyelids and a pounding heart mean, open your eyes sharply and slowly, fix the blanket,
+look at the clock, fall asleep. You can't die here and there's no paralysis. Replay it from the
+"Tutorial" button in the main menu.
+
+### Ways to lose
+
+- your heart gives out (pulse 180);
+- you don't escape sleep paralysis;
+- two days without sleep.
+
+---
+
+## Controls
+
+| Action | PC | Phone |
 |---|---|---|
-| Закрыть глаза | держать **пробел** | держать палец на экране |
-| Открыть резко | отпустить пробел | отпустить палец |
-| Открыть плавно | **Shift** + отпустить пробел | сдвинуть палец вверх и отпустить |
-| Поправить одеяло | **S** | провести вниз вторым пальцем |
-| Посмотреть на часы | держать **C** или кнопку мыши в правой части экрана | держать палец в правой части экрана |
-| Вырваться из паралича | держать **пробел** на вдохе, отпустить на выдохе | то же пальцем |
-| Очнуться от микросна | нажать **пробел** | коснуться экрана |
-| Пауза | **Esc** | кнопка ‖ |
+| Close eyes | hold **Space** | hold a finger on the screen |
+| Snap open | release Space | lift your finger |
+| Open slowly | **Shift** + release Space | slide your finger up and release |
+| Fix the blanket | **S** | swipe down with a second finger |
+| Look at the clock | hold **C** or the mouse button on the right side of the screen | hold a finger on the right side of the screen |
+| Escape paralysis | hold **Space** to breathe in, release to breathe out | same with a finger |
+| Wake from a microsleep | press **Space** | tap the screen |
+| Pause | **Esc** | the ‖ button |
 
-Меню работают с мыши, касанием и с геймпада.
+Menus work with mouse, touch and gamepad.
 
-С закрытыми глазами нельзя шевелиться: если двигать мышь или палец, сон не набирается.
-
----
-
-## Очки и сложность
-
-- За каждый процент сна — очки, умноженные на множитель. Множитель растёт на ×0.5 каждые
-  2 секунды с закрытыми глазами (до ×5) и сбрасывается, когда открываешь глаза.
-- Уснул — бонус. К нему добавляются:
-  - бонус за скорость (быстрее 35 секунд — полный);
-  - бонус «без паралича»;
-  - бонус «смелость» — ни разу не поправил одеяло.
-- С каждой ночью пульс растёт быстрее, а сон с открытыми глазами тает сильнее
-  (к 10-й ночи вдвое).
-- Рекорд — по числу ночей и по очкам; пройденная игра отмечается в главном меню.
-- Забег сохраняется в начале каждой ночи. Вышел в меню или свернул игру на телефоне (игра встаёт
-  на паузу) — «Продолжить · ночь N» начнёт ту же ночь заново, с тем же счётом.
+You can't move with your eyes closed: moving the mouse or your finger stops sleep from building.
 
 ---
 
-## Настройки и доступность
+## Score and difficulty
 
-- Громкость отдельно: общая, «сердце и дыхание», существо, комната.
-- Проверка наушников: звук слева, потом справа.
-- Шкалы сна, пульса и дрёмы — режим для тех, кому трудно играть только на слух.
-- Подсказки управления в первую ночь, вибрация на телефоне.
-- Язык: русский или английский (по умолчанию — по языку системы; переключатель в настройках).
-- Размер текста 100 / 150 / 200 %. Интерфейс подстраивается под ультраширокие мониторы
-  и под вырез камеры на телефоне.
+- Every percent of sleep earns points times the multiplier. The multiplier grows by ×0.5 every
+  2 seconds with your eyes closed (up to ×5) and resets when you open them.
+- Falling asleep earns a bonus, plus:
+  - a speed bonus (full if under 35 seconds);
+  - a "no paralysis" bonus;
+  - a "brave" bonus — never fixed the blanket.
+- Each night your pulse rises faster and sleep fades faster with your eyes open (twice as fast by night 10).
+- Records are kept for nights and points; a completed game is marked in the main menu.
+- The run is saved at the start of every night. Quit to the menu or minimize the game on your phone
+  (it pauses) — "Continue · night N" restarts that same night with the same score.
 
 ---
 
-## Для разработчика
+## Settings and accessibility
 
-**Движок:** Unity 6.6 (6000.6.5f1), URP, Input System, UI Toolkit.
+- Separate volume: master, heart and breath, creature, room.
+- Headphone test: a sound on the left, then on the right.
+- Sleep, pulse and drowsiness bars — for players who find it hard to play by ear alone.
+- Control hints on the first night, vibration on phones.
+- Language: Russian or English (defaults to the system language; switch in Settings).
+- Text size 100 / 150 / 200 %. The interface adapts to ultrawide monitors and phone camera notches.
 
-**Картинка в духе PS1/VHS:**
-- шейдер `SleepWell/Retro PS1`: свет по вершинам, аффинные текстуры, 15-битный цвет;
-- кадр в 240 строк, поверх — VHS-проход, который «нервничает» вместе с пульсом.
+---
 
-### Как запустить
+## For developers
 
-1. Открыть проект в Unity 6.6.
-2. Открыть сцену `Assets/_Project/Scenes/Prototype.unity` и нажать Play.
+**Engine:** Unity 6.6 (6000.6.5f1), URP, Input System, UI Toolkit.
 
-### Что где
+**PS1/VHS look:**
+- the `SleepWell/Retro PS1` shader: per-vertex lighting, affine textures, 15-bit color;
+- a 240-line frame with a VHS pass on top that gets "nervous" with your pulse.
 
-| Путь | Что там |
+### Running
+
+1. Open the project in Unity 6.6.
+2. Open `Assets/_Project/Scenes/Prototype.unity` and press Play.
+
+### Where things are
+
+| Path | Contents |
 |---|---|
-| `Assets/_Project/Scripts` | Ядро ночи (`NightController`: финал, обучение, продолжение), ввод (`SleepInput`), существо (`Monster`), события ночей (`NightEvents`), утренние следы (`RoomTraces`), поворот головы (`HeadTurn`), часы (`DigitalClock`), рассвет (`DawnLight`), галлюцинации (`Hallucinations`), веки (`EyelidView`), звук (`SleepAudio`, `SoundEmitter`, `BinauralRenderer`, `ProceduralAudio`) |
-| `Assets/_Project/UI` | Интерфейс: `GameUI.uxml` / `.uss`, `GameUI.cs` (стек экранов, HUD по событиям, финал, «Продолжить»), `TutorialGuide.cs` (обучение), `ScreenEffects.cs` (веки, темнота, виньетка пульса), строки на двух языках в `UiText.cs`, настройки и сохранение в `GameSettings.cs` |
-| `Assets/_Project/SleepTuning.asset` | Все цифры баланса в одном ассете. Правки в Play mode сохраняются |
-| `Assets/_Project/Shaders`, `Materials`, `Textures` | Шейдеры Retro PS1 и VHS, материалы `Retro_*`, текстуры 32–64 px |
-| `Art/blender` | Сборка моделей скриптами Blender (`bedroom.py`, `bake_export.py`); бриф — `Art/art-direction-brief.md` |
-| `Publishing/` | Тексты страницы itch.io и чек-лист выпуска; заливка сборок — `Tools/itch-push.ps1` |
+| `Assets/_Project/Scripts` | Night core (`NightController`: finale, tutorial, continue), input (`SleepInput`), the creature (`Monster`), night events (`NightEvents`), morning traces (`RoomTraces`), head turn (`HeadTurn`), clock (`DigitalClock`), dawn (`DawnLight`), hallucinations (`Hallucinations`), eyelids (`EyelidView`), audio (`SleepAudio`, `SoundEmitter`, `BinauralRenderer`, `ProceduralAudio`) |
+| `Assets/_Project/UI` | Interface: `GameUI.uxml` / `.uss`, `GameUI.cs` (screen stack, event-driven HUD, finale, continue), `TutorialGuide.cs`, `ScreenEffects.cs` (eyelids, darkness, pulse vignette), strings in two languages in `UiText.cs`, settings and saves in `GameSettings.cs` |
+| `Assets/_Project/SleepTuning.asset` | Every balance number in one asset. Edits made in Play mode are kept |
+| `Assets/_Project/Shaders`, `Materials`, `Textures` | Retro PS1 and VHS shaders, `Retro_*` materials, 32–64 px textures |
+| `Art/blender` | Models built by Blender scripts (`bedroom.py`, `bake_export.py`); art brief — `Art/art-direction-brief.md` |
+| `Publishing/` | itch.io page texts and the release checklist; `Tools/itch-push.ps1` uploads builds |
 
-### Меню `Sleep Well` в редакторе
+### The `Sleep Well` editor menu
 
-| Пункт | Что делает |
+| Item | What it does |
 |---|---|
-| **Rebuild Bedroom Scene** | Пересобирает сцену из моделей. Ручные правки в её объектах пропадут |
-| **Setup Retro Look** | Генерирует текстуры и материалы `Retro_*`, импортирует модели, включает VHS-проход и растяжку Point, затем собирает сцену |
-| **Build / Windows (itch.io)** | Сборка Windows 64-bit в `Builds/itch/windows` для itch.io: без отладочных символов, с `.itch.toml` |
-| **Build / Android (itch.io)** | Сборка `Builds/itch/android/SleepTight.apk` (нужен модуль Android в Unity Hub) |
-| **Audio / …** | Запись ночи для проверки громкости, демо объёмного звука |
+| **Rebuild Bedroom Scene** | Rebuilds the scene from the models. Manual edits to its objects are lost |
+| **Setup Retro Look** | Generates textures and `Retro_*` materials, imports the models, enables the VHS pass and Point upscaling, then builds the scene |
+| **Build / Windows (itch.io)** | Builds Windows 64-bit into `Builds/itch/windows` for itch.io: no debug symbols, with `.itch.toml` |
+| **Build / Android (itch.io)** | Builds `Builds/itch/android/SleepTight.apk` (requires the Android module in Unity Hub) |
+| **Audio / …** | Records a night for loudness checks, spatial audio demo |
 
-### Отладка в Play mode
+### Debugging in Play mode
 
-- **H** — шкалы;
-- **X** — показывать существо сквозь веки.
+- **H** — bars;
+- **X** — show the creature through your eyelids.
