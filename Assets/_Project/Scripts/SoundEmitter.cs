@@ -3,10 +3,10 @@ using UnityEngine;
 namespace SleepWell
 {
     /// <summary>
-    /// Источник звука в шине (<see cref="AudioBus"/>).
-    ///   • объёмный — собственный бинауральный синтез (<see cref="BinauralRenderer"/>);
-    ///   • «в голове» (сердце, своё дыхание) — без объёма, только шина.
-    /// Steam Audio сравнивали 2026-11-28 и отказались: свой синтез читается чётче и не тянет 275 МБ библиотек.
+    /// A sound source in a bus (<see cref="AudioBus"/>).
+    ///   • spatial — our own binaural synthesis (<see cref="BinauralRenderer"/>);
+    ///   • "in the head" (heart, your own breathing) — not spatial, bus only.
+    /// Steam Audio was compared on 2026-11-28 and dropped: our synthesis reads more clearly and doesn't pull in 275 MB of libraries.
     /// </summary>
     [RequireComponent(typeof(AudioSource))]
     public class SoundEmitter : MonoBehaviour
@@ -15,7 +15,7 @@ namespace SleepWell
         [SerializeField] bool spatial;
         [SerializeField] float minDistance = 0.4f;
 
-        /// <summary>0 — между источником и игроком пусто, 1 — закрыт (шкаф, кровать); задаёт владелец.</summary>
+        /// <summary>0 — nothing between the source and the player, 1 — blocked (wardrobe, bed); set by the owner.</summary>
         public float Occlusion { get; set; }
 
         BinauralRenderer binaural;
@@ -45,7 +45,7 @@ namespace SleepWell
             fs = AudioSettings.outputSampleRate;
             kSmooth = 1f - Mathf.Exp(-1f / (0.012f * fs));
             busGain = AudioBus.Gain(bus);
-            s.spatialBlend = 0f;   // объём считаем сами — Unity отдаёт сигнал без панорамы
+            s.spatialBlend = 0f;   // we do the spatialization ourselves — Unity outputs the signal without panning
             s.spatialize = false;
             if (spatial)
             {
@@ -83,7 +83,7 @@ namespace SleepWell
             else BusOnly(data, channels, gain, muffle);
         }
 
-        // Без объёма: только громкость шины и «вата».
+        // Not spatial: only bus volume and "cotton wool".
         void BusOnly(float[] data, int channels, float targetBus, float muffle)
         {
             if (fs == 0) return;

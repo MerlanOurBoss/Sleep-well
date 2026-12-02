@@ -1,7 +1,7 @@
-# Запекает затенение (AO) в цвет вершин и экспортирует коллекции в Assets/_Project/Models/*.fbx — как в «Без слёз».
-#   exec(open(r"<проект>/Art/blender/bake_export.py", encoding="utf-8").read())
-# Все модели выгружаются от начала координат: в Unity встают на место без сдвигов.
-# Существо (Creature, CreatureLean) — точка между ступнями; его двигает Monster.cs.
+# Bakes shading (AO) into vertex colors and exports collections to Assets/_Project/Models/*.fbx — as in "Without Tears".
+#   exec(open(r"<project>/Art/blender/bake_export.py", encoding="utf-8").read())
+# All models are exported relative to the origin: in Unity they fall into place without offsets.
+# The creature (Creature, CreatureLean) — pivot between the feet; Monster.cs moves it.
 import bpy, os
 
 PROJECT = os.environ.get("SW_PROJECT", r"F:/Work KZ/Sleep well")
@@ -9,7 +9,7 @@ MODEL_DIR = os.path.join(PROJECT, "Assets", "_Project", "Models")
 os.makedirs(MODEL_DIR, exist_ok=True)
 
 STATIC = ["Room", "Bed", "Wardrobe", "Nightstand", "Props"]
-UNLIT = {"WindowGlass", "Glass"}         # светятся сами — затенение не нужно
+UNLIT = {"WindowGlass", "Glass"}         # they glow by themselves — no shading needed
 
 
 def meshes(names):
@@ -48,7 +48,7 @@ def smooth(e0, e1, x):
 
 
 def grade(ob):
-    """Мягче и темнее, плюс грязь там, где она бывает в старой квартире."""
+    """Softer and darker, plus grime where it builds up in an old flat."""
     a = ob.data.color_attributes["Col"]
     mw = ob.matrix_world
     for v, d in zip(ob.data.vertices, a.data):
@@ -56,10 +56,10 @@ def grade(ob):
         k = 0.28 + 0.72 * ao ** 1.15
         r = g = b = k
         p = mw @ v.co
-        if ob.name == "Walls":                            # обои темнеют к полу
+        if ob.name == "Walls":                            # wallpaper darkens toward the floor
             grime = 0.8 + 0.2 * smooth(0.0, 0.4, p.z)
             r, g, b = r * grime, g * grime * 0.98, b * grime * 0.95
-        if ob.name == "Ceiling":                          # копоть над люстрой
+        if ob.name == "Ceiling":                          # soot above the ceiling lamp
             dist = ((p.x - 0.0) ** 2 + (p.y - 0.3) ** 2) ** 0.5
             soot = 0.82 + 0.18 * smooth(0.1, 0.7, dist)
             r, g, b = r * soot, g * soot, b * soot
@@ -87,7 +87,7 @@ def run_bake():
     for o in unlit + creature:
         ensure_color(o, white=True)
     for o in creature + leg:
-        o.hide_render = True                              # их тени на комнату не ложатся: они то есть, то нет
+        o.hide_render = True                              # their shadows don't fall on the room: they come and go
     bake(statics)
     for o in leg:
         o.hide_render = False

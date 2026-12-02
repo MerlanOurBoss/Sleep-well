@@ -2,51 +2,51 @@ using UnityEngine;
 
 namespace SleepWell
 {
-    // Монстр — его слышно, пока глаза закрыты: чем выше пульс, тем ближе он к кровати.
-    // Открыл глаза — звуки обрываются за 50 мс. Точки — где стоят его ступни; у самого лица он наклоняется
-    // над кроватью (модель CreatureLean).
-    // У него есть своя воля, чтобы звук не превращался в шкалу пульса:
-    //   • подходит то справа, то слева от кровати;
-    //   • иногда рвётся вперёд — быстрые шаги, и сердце ёкает (SleepTuning.monsterRushScare);
-    //   • иногда замирает и затаивает дыхание — тишина, потом скрип: он снова двинулся.
-    // Сонный паралич — его видно: стоит у изножья и подходит к лицу с ростом пульса, отступает, когда дышишь ровно.
-    // Смерть (сердце, паралич) — веки распахиваются, а он навис над лицом и кричит.
-    // В кровать он не заходит: путь к другому краю идёт вокруг изножья, а наклонившись над кроватью, он держится
-    // над одеялом (поднимаем модель тем выше, чем ближе ступни к кровати).
+    // The monster — you hear him while your eyes are closed: the higher the pulse, the closer he is to the bed.
+    // Open your eyes — the sounds cut off within 50 ms. Points are where his feet stand; right at your face he leans
+    // over the bed (the CreatureLean model).
+    // He has a will of his own, so the sound doesn't turn into a pulse meter:
+    //   • approaches from the right, then from the left side of the bed;
+    //   • sometimes lunges forward — quick footsteps, and the heart skips (SleepTuning.monsterRushScare);
+    //   • sometimes freezes and holds his breath — silence, then a creak: he's moving again.
+    // Sleep paralysis — you see him: he stands at the foot of the bed and comes to your face as the pulse rises, backs off when you breathe evenly.
+    // Death (heart, paralysis) — the eyelids fly open, and he looms over your face, screaming.
+    // He doesn't walk into the bed: the way to the other side goes around the foot, and when he leans over the bed he stays
+    // above the blanket (the model is lifted the higher, the closer the feet are to the bed).
     public class Monster : MonoBehaviour
     {
         [SerializeField] NightController night;
-        [Tooltip("Модели из Blender: стоит / навис над кроватью")]
+        [Tooltip("Models from Blender: standing / leaning over the bed")]
         [SerializeField] GameObject standing, leaning;
         [SerializeField] Vector3 wardrobe, underBed, roomMid, bedSide, bedFoot, overFace;
-        [Tooltip("Те же точки с левой стороны кровати")]
+        [Tooltip("The same points on the left side of the bed")]
         [SerializeField] Vector3 bedSideLeft = new(-1.0f, 0, -0.9f), overFaceLeft = new(-0.95f, 0, -1.2f);
-        [Tooltip("Смерть: где стоит (правая сторона; слева — зеркально) и куда наклонился — в кадре с подушки " +
-                 "высокий силуэт тянет руку к лицу")]
+        [Tooltip("Death: where he stands (right side; mirrored on the left) and where he leans — from the pillow " +
+                 "a tall silhouette reaches for your face")]
         [SerializeField] Vector3 deathFeet = new(0.75f, 0, -0.6f), deathFacing = new(-0.9f, 0, -0.45f);
-        [Tooltip("Паралич: он виден. Начинает у изножья, при пульсе выше обходит кровать (угол) и наклоняется к лицу " +
-                 "(поза смерти). Правая сторона; слева — зеркально")]
+        [Tooltip("Paralysis: he is visible. Starts at the foot of the bed; as the pulse rises he walks around the bed (corner) and leans to the face " +
+                 "(the death pose). Right side; mirrored on the left")]
         [SerializeField] Vector3 paraFootFeet = new(0.3f, 0, 0.9f), paraFootFacing = new(0, 0, -1f);
         [SerializeField] Vector3 paraCornerFeet = new(0.9f, 0, 0.2f), paraCornerFacing = new(-0.85f, 0, -0.55f);
-        [Tooltip("Кровать сверху: x, z (как в Bed.fbx) — сквозь неё он не ходит")]
+        [Tooltip("The bed from above: x, z (as in Bed.fbx) — he doesn't walk through it")]
         [SerializeField] Rect bedArea = new(-0.52f, -1.97f, 1.04f, 2.23f);
-        [Tooltip("Наклонившись над кроватью вплотную, он поднимается на столько, чтобы руки и торс не уходили в одеяло")]
+        [Tooltip("Leaning right over the bed, he rises by this much so his arms and torso don't sink into the blanket")]
         [SerializeField] float leanLift = 0.25f;
-        [Tooltip("Финальная ночь: открыл глаза — он не уходит, а стоит здесь, против окна, и смотрит")]
-        [SerializeField] Vector3 finalShadowFeet = new(0.5f, 0, 1.95f);   // у правого края окна: левее его заслоняет сдвинутый стул с пальто
-        [Tooltip("Куда он смотрит, когда стоит на месте, — голова игрока на подушке")]
+        [Tooltip("Final night: open your eyes — he doesn't leave, he stands here, against the window, watching")]
+        [SerializeField] Vector3 finalShadowFeet = new(0.5f, 0, 1.95f);   // at the right edge of the window: further left the moved chair with the coat hides him
+        [Tooltip("Where he looks when standing still — the player's head on the pillow")]
         [SerializeField] Vector3 headPoint = new(0, 0, -1.5f);
-        [Tooltip("С какого пульса он наклоняется к лицу")]
+        [Tooltip("From which pulse he leans to the face")]
         [SerializeField] float leanPulse = 165f;
-        [Tooltip("Показывать монстра сквозь веки (клавиша X) — для плейтеста")]
+        [Tooltip("Show the monster through the eyelids (X key) — for playtesting")]
         [SerializeField] bool xray;
 
         public bool Xray { get => xray; set => xray = value; }
 
         enum Mood { Stalk, Rush, Freeze }
 
-        // Два источника: у ног (шаги, скрипы, царапание) и у головы (дыхание, шёпот). Голова у стоящего —
-        // на 1.95 м, у наклонившегося над кроватью — над лицом игрока (как в модели CreatureLean).
+        // Two sources: at the feet (steps, creaks, scratching) and at the head (breathing, whispers). The head of the standing one is
+        // at 1.95 m, of the leaning one — above the player's face (as in the CreatureLean model).
         static readonly Vector3 HeadStanding = new(0.02f, 1.95f, 0.22f), HeadLeaning = new(0.02f, 0.93f, 0.97f);
 
         AudioSource feet, head;
@@ -96,7 +96,7 @@ namespace SleepWell
 
         void Appear()
         {
-            // С каждого захода он выходит то из шкафа, то из-под кровати и идёт то к правому, то к левому краю.
+            // Each closure he comes out of the wardrobe or from under the bed and heads to the right or the left side.
             hidden = Random.value < 0.5f ? wardrobe : underBed;
             leftSide = Random.value < 0.5f;
             pathPulse = night.Pulse - 15f;
@@ -110,12 +110,12 @@ namespace SleepWell
         Vector3 Edge => night.LegOut ? bedFoot : leftSide ? bedSideLeft : bedSide;
         Vector3 Face => leftSide ? overFaceLeft : overFace;
 
-        // Угол у изножья со своей стороны — через него он обходит кровать.
+        // The corner at the foot on his side — he walks around the bed through it.
         Vector3 FootCorner => new((leftSide ? bedArea.xMin : bedArea.xMax) + (leftSide ? -0.4f : 0.4f), 0f, bedArea.yMax + 0.4f);
-        // Из-под кровати он выползает через изножье.
+        // From under the bed he crawls out past the foot.
         Vector3 UnderBedExit => new(0f, 0f, bedArea.yMax + 0.4f);
 
-        // Где он при таком пульсе: путь — ломаная в обход кровати, отрезки — по пульсу.
+        // Where he is at this pulse: the path is a polyline around the bed, segments by pulse.
         Vector3 TargetFor(float p)
         {
             if (p < 100) return hidden;
@@ -128,14 +128,14 @@ namespace SleepWell
             return night.LegOut ? PathLerp(t, Edge, FootCorner, Face) : Vector3.Lerp(Edge, Face, t);
         }
 
-        // Точка на ломаной a–b–c по доле пути t (по длине).
+        // A point on the a–b–c polyline at share t of its length.
         static Vector3 PathLerp(float t, Vector3 a, Vector3 b, Vector3 c)
         {
             float ab = Vector3.Distance(a, b), bc = Vector3.Distance(b, c), d = Mathf.Clamp01(t) * (ab + bc);
             return d <= ab ? Vector3.Lerp(a, b, ab > 0f ? d / ab : 1f) : Vector3.Lerp(b, c, bc > 0f ? (d - ab) / bc : 1f);
         }
 
-        // Наклонённая модель над кроватью: чем ближе ступни к кровати, тем выше её поднимаем над одеялом.
+        // The leaning model over the bed: the closer the feet are to the bed, the higher it is lifted above the blanket.
         void LiftLean()
         {
             Vector2 f = new(transform.position.x, transform.position.z);
@@ -144,10 +144,10 @@ namespace SleepWell
             leaning.transform.localPosition = Vector3.up * (leanLift * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.7f, dist))));
         }
 
-        // Пока сидит в укрытии — только подкрадывается; вышел — иногда рвётся вперёд или замирает.
+        // While hiding he only creeps; once out he sometimes lunges or freezes.
         void NextMood(float p)
         {
-            if (mood == Mood.Freeze) creaks.Play(feet, 0.9f);   // замер и снова двинулся
+            if (mood == Mood.Freeze) creaks.Play(feet, 0.9f);   // froze and moved again
             float r = Random.value;
             if (p < 100 || r < 0.55f) { mood = Mood.Stalk; moodLeft = Random.Range(3f, 6f); }
             else if (r < 0.8f)
@@ -162,7 +162,7 @@ namespace SleepWell
 
         void OnDied()
         {
-            if (night.Death == DeathCause.NoSleep) return;   // рассвет — его уже нет
+            if (night.Death == DeathCause.NoSleep) return;   // dawn — he's gone
             dying = true;
             var mirror = new Vector3(leftSide ? -1f : 1f, 1f, 1f);
             transform.SetPositionAndRotation(Vector3.Scale(deathFeet, mirror), Quaternion.LookRotation(Vector3.Scale(deathFacing, mirror)));
@@ -185,8 +185,8 @@ namespace SleepWell
             head.Play();
         }
 
-        // Сонный паралич: глаза открыты, а он здесь — стоит и смотрит. Чем выше пульс, тем он ближе:
-        // от изножья через угол кровати к лицу. Дышишь ровно — пульс падает, и он отступает.
+        // Sleep paralysis: the eyes are open, and he's here — standing and watching. The higher the pulse, the closer he is:
+        // from the foot through the corner of the bed to the face. Breathe evenly — the pulse falls and he backs off.
         void ParalysisPose()
         {
             if (!inParalysis)
@@ -212,7 +212,7 @@ namespace SleepWell
                 facing = Vector3.Slerp(paraCornerFacing.normalized, deathFacing.normalized, k);
             }
             var mirror = new Vector3(leftSide ? -1f : 1f, 1f, 1f);
-            // живой: еле заметно покачивается и дышит
+            // alive: sways and breathes barely noticeably
             float sway = Mathf.Sin(Time.time * 0.8f) * 3f;
             transform.SetPositionAndRotation(Vector3.Scale(feetAt, mirror) + Vector3.up * (0.012f * Mathf.Sin(Time.time * 1.7f)),
                                              Quaternion.LookRotation(Vector3.Scale(facing, mirror)) * Quaternion.Euler(0f, sway, 0f));
@@ -221,11 +221,11 @@ namespace SleepWell
             LiftLean();
             head.transform.localPosition = HeadLeaning;
             feetEmitter.Occlusion = headEmitter.Occlusion = 0f;
-            head.volume = Mathf.Lerp(0.3f, 0.9f, paraCloseness);   // его дыхание над тобой
+            head.volume = Mathf.Lerp(0.3f, 0.9f, paraCloseness);   // his breathing above you
         }
 
-        // Финал: глаза открыты, а он не исчез — отступил к окну и стоит, чёрный на лунном свете. Закроешь глаза —
-        // снова идёт к тебе (Appear берёт путь заново).
+        // Finale: the eyes are open, and he hasn't vanished — he stepped back to the window and stands black against the moonlight. Close your eyes —
+        // and he comes for you again (Appear picks the path anew).
         void WatchFromShadow()
         {
             Vector3 look = headPoint - finalShadowFeet;
@@ -237,17 +237,17 @@ namespace SleepWell
             feet.volume = 0f;
             head.transform.localPosition = HeadStanding;
             feetEmitter.Occlusion = headEmitter.Occlusion = 0f;
-            head.volume = 0.25f;   // слышно, как он дышит там, у окна
+            head.volume = 0.25f;   // you can hear him breathing there, by the window
         }
 
         void Update()
         {
-            if (dying) return;   // навис над лицом до следующей ночи или выхода в меню
+            if (dying) return;   // looms over the face until the next night or quitting to the menu
             if (night.State == NightState.Paralysis) { ParalysisPose(); return; }
             if (night.FinalNight && night.State == NightState.EyesOpen) { WatchFromShadow(); return; }
             if (inParalysis)
             {
-                inParalysis = false;   // вырвался — он исчез
+                inParalysis = false;   // broke free — he's gone
                 leaning.SetActive(false);
             }
 
@@ -263,26 +263,26 @@ namespace SleepWell
             fade = Mathf.MoveTowards(fade, present ? 1 : 0, Time.deltaTime / 0.05f);
             feet.volume = fade;
             bool lean = p >= leanPulse;
-            // Под кроватью (прячется или выползает к изножью) модель не показываем: стоящий, он торчал бы из одеяла.
-            // (с запасом 0.3 м: на выходе из-под изножья модель ещё задевала бы спинку кровати)
+            // Under the bed (hiding or crawling out to the foot) the model isn't shown: standing, he would stick out of the blanket.
+            // (with a 0.3 m margin: coming out past the foot the model would still clip the footboard)
             var nearBed = new Rect(bedArea.x - 0.3f, bedArea.y - 0.3f, bedArea.width + 0.6f, bedArea.height + 0.6f);
-            Vector3 at = present ? TargetFor(pathPulse) : transform.position;   // куда он встанет в этом кадре
+            Vector3 at = present ? TargetFor(pathPulse) : transform.position;   // where he will stand this frame
             bool underTheBed = nearBed.Contains(new Vector2(at.x, at.z));
             bool seen = present && xray && !underTheBed;
             standing.SetActive(seen && !lean);
             leaning.SetActive(seen && lean);
             if (lean) LiftLean();
             head.transform.localPosition = lean ? HeadLeaning : HeadStanding;
-            // замер — затаил дыхание
+            // froze — holding his breath
             head.volume = frozen ? 0f : fade * (p < 130 ? 0f : p < 160 ? 0.35f : 0.9f);
 
-            // В шкафу его почти не слышно, под кроватью — глухо; вышел — звук открывается.
+            // In the wardrobe he's barely audible, under the bed — muffled; once out, the sound opens up.
             float shelter = (hidden == wardrobe ? 0.85f : 0.6f) * (1f - Mathf.Clamp01(Vector3.Distance(transform.position, hidden) / 0.5f));
             feetEmitter.Occlusion = shelter;
             headEmitter.Occlusion = shelter;
             if (!present || frozen) return;
 
-            // Идёт по пути, а не напрямик: двигаем «пульс пути», точку берём с ломаной — так угол кровати не срезать.
+            // Walks along the path, not straight: we move the "path pulse" and take the point from the polyline — so the bed corner isn't cut.
             bool rush = mood == Mood.Rush;
             Vector3 before = transform.position;
             pathPulse = Mathf.MoveTowards(pathPulse, rush ? p + 25f : p, (rush ? 45f : 18f) * Time.deltaTime);
@@ -310,7 +310,7 @@ namespace SleepWell
             }
 
             bool atEdge = p >= 140;
-            if (atEdge && !wasAtEdge) creaks.Play(feet, 1f); // сел на край — скрип пружин
+            if (atEdge && !wasAtEdge) creaks.Play(feet, 1f); // sat on the edge — the springs creak
             wasAtEdge = atEdge;
 
             if (p >= 160)
@@ -319,7 +319,7 @@ namespace SleepWell
                 if (whisperTimer <= 0)
                 {
                     whisperTimer = Random.Range(2f, 3.5f);
-                    whispers.Play(head, 0.6f);   // шёпот — от головы, у лица
+                    whispers.Play(head, 0.6f);   // the whisper comes from the head, at your face
                 }
             }
         }

@@ -34,7 +34,7 @@
     bottom: 0;
 }
 
-/* ---------- экраны и стек ---------- */
+/* ---------- screens and the stack ---------- */
 
 .screen {
     position: absolute;
@@ -125,7 +125,7 @@
     color: rgba(29, 30, 37, 0.75);
 }
 
-/* ---------- кнопки: наведение и фокус выглядят по-разному ---------- */
+/* ---------- buttons: hover and focus look different ---------- */
 
 .menu-button {
     flex-shrink: 0;
@@ -170,7 +170,7 @@
     background-color: rgba(31, 122, 58, 0.18);
 }
 
-/* ---------- настройки: ползунки и переключатели без встроенной темы ---------- */
+/* ---------- settings: sliders and toggles without the built-in theme ---------- */
 
 .settings-list {
     width: 1100px;
@@ -179,7 +179,7 @@
     overflow: hidden;
 }
 
-/* тема пустая — обрезку окна прокрутки задаём сами, иначе при крупном тексте список вылезает под кнопки */
+/* the theme is empty — we clip the scroll viewport ourselves, otherwise with large text the list slides under the buttons */
 .settings-list .unity-scroll-view__content-viewport {
     flex-shrink: 1;
     overflow: hidden;
@@ -191,7 +191,7 @@
 }
 
 .setting {
-    flex-shrink: 0;   /* в UI Toolkit по умолчанию 1: при крупном тексте строки сжимались и налезали друг на друга */
+    flex-shrink: 0;   /* UI Toolkit defaults to 1: with large text the rows shrank and overlapped */
     flex-direction: row;
     align-items: center;
     margin-top: var(--space-sm);
@@ -308,7 +308,7 @@
     opacity: 0;
 }
 
-/* «Недосып» — по центру сверху, приглушённо-красный: ночь после ночи без сна */
+/* "Sleep-deprived" — top center, muted red: the night after a sleepless night */
 .badge {
     position: absolute;
     left: 50%;
@@ -324,12 +324,12 @@
 .text-x15 .badge { font-size: 45px; }
 .text-x2 .badge { font-size: 60px; }
 
-/* паралич: кольцо дыхания — растёт на вдохе, сжимается на выдохе; красное, пока дышишь не в такт.
-   Размер кольца меняет GameUI (scale), подпись — рядом, а не внутри, чтобы не мельчала */
+/* paralysis: the breathing ring — grows on the inhale, shrinks on the exhale; red while you breathe out of rhythm.
+   The ring size is changed by GameUI (scale), the caption sits next to it, not inside, so it doesn't shrink */
 .breath-guide {
     position: absolute;
     left: 50%;
-    top: 20%;               /* у потолка: ниже, у изножья и у кровати, стоит он */
+    top: 20%;               /* near the ceiling: lower, at the foot and by the bed, he stands */
     width: 240px;
     height: 240px;
     translate: -50% -50%;
@@ -394,7 +394,7 @@
     display: none;
 }
 
-/* шкалы — режим доступности */
+/* bars — accessibility mode */
 .bars {
     width: 560px;
     margin-top: var(--space-md);
@@ -452,7 +452,7 @@
     background-color: #F5D44A;
 }
 
-/* ---------- размер текста до 200 % ---------- */
+/* ---------- text size up to 200 % ---------- */
 
 .text-x15 .menu-button { font-size: 60px; }
 .text-x15 .setting .unity-base-field__label { font-size: 48px; width: 540px; }
@@ -464,7 +464,7 @@
 .text-x15 .bar-label { font-size: 40px; }
 .text-x15 .bar-info { font-size: 40px; }
 
-/* при крупном тексте ползунок уходит под подпись, иначе на узком экране от него остаётся огрызок */
+/* with large text the slider moves below the label, otherwise on a narrow screen only a stub of it remains */
 .text-x15 .setting.unity-slider,
 .text-x2 .setting.unity-slider {
     flex-direction: column;
@@ -481,12 +481,12 @@
     flex-grow: 0;
 }
 
-.text-x2 .menu-button { font-size: 80px; padding-top: 6px; padding-bottom: 6px; }   /* на титуле 6 кнопок — иначе 200 % не влезает в 720p */
+.text-x2 .menu-button { font-size: 80px; padding-top: 6px; padding-bottom: 6px; }   /* 6 buttons on the title — otherwise 200 % doesn't fit in 720p */
 .text-x2 .menu--title .title { font-size: 84px; margin-bottom: 0; }
 .text-x2 .menu--title .subtitle { margin-bottom: var(--space-sm); }
 .text-x2 .menu--title .menu-button { margin-top: 6px; }
 .text-x2 .menu--title .caption { flex-shrink: 0; margin-top: 8px; }
-/* финал: рассказ — мельче остальной статистики, иначе при 200 % экран сжимается впритык */
+/* finale: the story is smaller than the other stats, otherwise at 200 % the screen gets squeezed tight */
 .ending-text { flex-shrink: 0; font-size: 36px; }
 .text-x15 .ending-text { font-size: 42px; }
 .text-x2 .ending-text { font-size: 46px; margin-bottom: var(--space-sm); }
@@ -501,7 +501,7 @@
 .text-x2 .bar-label { font-size: 52px; }
 .text-x2 .bar-info { font-size: 52px; }
 
-/* ---------- слой экранных эффектов (меняется из ScreenEffects каждый кадр) ---------- */
+/* ---------- screen effects layer (changed by ScreenEffects every frame) ---------- */
 
 .fx-full {
     position: absolute;
@@ -534,6 +534,6 @@
 }
 
 .fx-paralysis-tint {
-    background-color: rgba(38, 64, 178, 0.14);   /* слабее, чтобы чёрный силуэт над тобой не тонул в дымке */
+    background-color: rgba(38, 64, 178, 0.14);   /* fainter, so the black silhouette over you doesn't drown in the haze */
 }
 

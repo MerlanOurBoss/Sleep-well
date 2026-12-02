@@ -4,7 +4,7 @@
   "assets": [
     {
       "id": "A-Room",
-      "role": "комната: стены, пол, потолок, окно, батарея, шторы, дверь, абажур, ковёр на стене, коридор",
+      "role": "room: walls, floor, ceiling, window, radiator, curtains, door, lampshade, wall carpet, hallway",
       "path": null,
       "status": "rejected",
       "technical": {
@@ -26,7 +26,7 @@
         "created_at": "2026-11-27",
         "license": "project-owned",
         "attribution": "",
-        "prompt_or_source_record": "по образцу «Без слёз»"
+        "prompt_or_source_record": "modelled on \"Without Tears\""
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -38,7 +38,7 @@
     },
     {
       "id": "A-Bed",
-      "role": "кровать, матрас, подушка, одеяло поверх тела",
+      "role": "bed, mattress, pillow, blanket over the body",
       "path": null,
       "status": "rejected",
       "technical": {
@@ -60,7 +60,7 @@
         "created_at": "2026-11-27",
         "license": "project-owned",
         "attribution": "",
-        "prompt_or_source_record": "по образцу «Без слёз»"
+        "prompt_or_source_record": "modelled on \"Without Tears\""
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -72,7 +72,7 @@
     },
     {
       "id": "A-Wardrobe",
-      "role": "шкаф с приоткрытой створкой",
+      "role": "wardrobe with a door ajar",
       "path": null,
       "status": "rejected",
       "technical": {
@@ -94,7 +94,7 @@
         "created_at": "2026-11-27",
         "license": "project-owned",
         "attribution": "",
-        "prompt_or_source_record": "по образцу «Без слёз»"
+        "prompt_or_source_record": "modelled on \"Without Tears\""
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -106,7 +106,7 @@
     },
     {
       "id": "A-Nightstand",
-      "role": "тумбочка, часы, стакан",
+      "role": "nightstand, clock, glass",
       "path": null,
       "status": "rejected",
       "technical": {
@@ -128,7 +128,7 @@
         "created_at": "2026-11-27",
         "license": "project-owned",
         "attribution": "",
-        "prompt_or_source_record": "по образцу «Без слёз»"
+        "prompt_or_source_record": "modelled on \"Without Tears\""
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -140,7 +140,7 @@
     },
     {
       "id": "A-Props",
-      "role": "половик, стул с пальто в углу",
+      "role": "rug, chair with a coat in the corner",
       "path": null,
       "status": "rejected",
       "technical": {
@@ -162,7 +162,7 @@
         "created_at": "2026-11-27",
         "license": "project-owned",
         "attribution": "",
-        "prompt_or_source_record": "по образцу «Без слёз»"
+        "prompt_or_source_record": "modelled on \"Without Tears\""
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -174,7 +174,7 @@
     },
     {
       "id": "A-PlayerLeg",
-      "role": "нога игрока, торчащая из-под одеяла",
+      "role": "the player's leg sticking out from under the blanket",
       "path": null,
       "status": "rejected",
       "technical": {
@@ -196,7 +196,7 @@
         "created_at": "2026-11-27",
         "license": "project-owned",
         "attribution": "",
-        "prompt_or_source_record": "по образцу «Без слёз»"
+        "prompt_or_source_record": "modelled on \"Without Tears\""
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -208,7 +208,7 @@
     },
     {
       "id": "A-Creature",
-      "role": "существо стоя",
+      "role": "creature standing",
       "path": null,
       "status": "rejected",
       "technical": {
@@ -222,7 +222,7 @@
         "materials Retro_*",
         "scale 1 unit = 1 m",
         "camera framing",
-        "creature identity from «Без слёз»"
+        "creature identity from \"Without Tears\""
       ],
       "source": {
         "kind": "authored",
@@ -231,7 +231,7 @@
         "created_at": "2026-11-27",
         "license": "project-owned",
         "attribution": "",
-        "prompt_or_source_record": "по образцу «Без слёз»; skeleton reused from Without tears/Art/blender/bathroom.py"
+        "prompt_or_source_record": "modelled on \"Without Tears\"; skeleton reused from Without tears/Art/blender/bathroom.py"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -243,7 +243,7 @@
     },
     {
       "id": "A-CreatureLean",
-      "role": "существо, навис над кроватью",
+      "role": "creature leaning over the bed",
       "path": null,
       "status": "rejected",
       "technical": {
@@ -257,7 +257,7 @@
         "materials Retro_*",
         "scale 1 unit = 1 m",
         "camera framing",
-        "creature identity from «Без слёз»"
+        "creature identity from \"Without Tears\""
       ],
       "source": {
         "kind": "authored",
@@ -266,7 +266,7 @@
         "created_at": "2026-11-27",
         "license": "project-owned",
         "attribution": "",
-        "prompt_or_source_record": "по образцу «Без слёз»; skeleton reused from Without tears/Art/blender/bathroom.py"
+        "prompt_or_source_record": "modelled on \"Without Tears\"; skeleton reused from Without tears/Art/blender/bathroom.py"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -278,7 +278,7 @@
     },
     {
       "id": "B-Room",
-      "role": "комната: стены, пол, потолок, окно, батарея, шторы, дверь, абажур, ковёр на стене, коридор",
+      "role": "room: walls, floor, ceiling, window, radiator, curtains, door, lampshade, wall carpet, hallway",
       "path": "Assets/_Project/Models/Room.fbx",
       "status": "approved",
       "technical": {
@@ -300,7 +300,7 @@
         "created_at": "2026-11-27",
         "license": "project-owned",
         "attribution": "",
-        "prompt_or_source_record": "по пайплайну gamedev:create-game-assets"
+        "prompt_or_source_record": "following the gamedev:create-game-assets pipeline"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -311,7 +311,7 @@
     },
     {
       "id": "B-Bed",
-      "role": "кровать, матрас, подушка, одеяло поверх тела",
+      "role": "bed, mattress, pillow, blanket over the body",
       "path": "Assets/_Project/Models/Bed.fbx",
       "status": "approved",
       "technical": {
@@ -333,7 +333,7 @@
         "created_at": "2026-11-27",
         "license": "project-owned",
         "attribution": "",
-        "prompt_or_source_record": "по пайплайну gamedev:create-game-assets"
+        "prompt_or_source_record": "following the gamedev:create-game-assets pipeline"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -344,7 +344,7 @@
     },
     {
       "id": "B-Wardrobe",
-      "role": "шкаф с приоткрытой створкой",
+      "role": "wardrobe with a door ajar",
       "path": "Assets/_Project/Models/Wardrobe.fbx",
       "status": "approved",
       "technical": {
@@ -366,7 +366,7 @@
         "created_at": "2026-11-27",
         "license": "project-owned",
         "attribution": "",
-        "prompt_or_source_record": "по пайплайну gamedev:create-game-assets"
+        "prompt_or_source_record": "following the gamedev:create-game-assets pipeline"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -377,7 +377,7 @@
     },
     {
       "id": "B-Nightstand",
-      "role": "тумбочка, часы, стакан",
+      "role": "nightstand, clock, glass",
       "path": "Assets/_Project/Models/Nightstand.fbx",
       "status": "approved",
       "technical": {
@@ -399,7 +399,7 @@
         "created_at": "2026-11-27",
         "license": "project-owned",
         "attribution": "",
-        "prompt_or_source_record": "по пайплайну gamedev:create-game-assets"
+        "prompt_or_source_record": "following the gamedev:create-game-assets pipeline"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -410,7 +410,7 @@
     },
     {
       "id": "B-Props",
-      "role": "половик, стул с пальто в углу",
+      "role": "rug, chair with a coat in the corner",
       "path": "Assets/_Project/Models/Props.fbx",
       "status": "approved",
       "technical": {
@@ -432,7 +432,7 @@
         "created_at": "2026-11-27",
         "license": "project-owned",
         "attribution": "",
-        "prompt_or_source_record": "по пайплайну gamedev:create-game-assets"
+        "prompt_or_source_record": "following the gamedev:create-game-assets pipeline"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -443,7 +443,7 @@
     },
     {
       "id": "B-PlayerLeg",
-      "role": "нога игрока, торчащая из-под одеяла",
+      "role": "the player's leg sticking out from under the blanket",
       "path": "Assets/_Project/Models/PlayerLeg.fbx",
       "status": "approved",
       "technical": {
@@ -465,7 +465,7 @@
         "created_at": "2026-11-27",
         "license": "project-owned",
         "attribution": "",
-        "prompt_or_source_record": "по пайплайну gamedev:create-game-assets"
+        "prompt_or_source_record": "following the gamedev:create-game-assets pipeline"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -476,7 +476,7 @@
     },
     {
       "id": "B-Creature",
-      "role": "существо стоя",
+      "role": "creature standing",
       "path": "Assets/_Project/Models/Creature.fbx",
       "status": "approved",
       "technical": {
@@ -490,7 +490,7 @@
         "materials Retro_*",
         "scale 1 unit = 1 m",
         "camera framing",
-        "creature identity from «Без слёз»"
+        "creature identity from \"Without Tears\""
       ],
       "source": {
         "kind": "authored",
@@ -499,7 +499,7 @@
         "created_at": "2026-11-27",
         "license": "project-owned",
         "attribution": "",
-        "prompt_or_source_record": "по пайплайну gamedev:create-game-assets; skeleton reused from Without tears/Art/blender/bathroom.py"
+        "prompt_or_source_record": "following the gamedev:create-game-assets pipeline; skeleton reused from Without tears/Art/blender/bathroom.py"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -510,7 +510,7 @@
     },
     {
       "id": "B-CreatureLean",
-      "role": "существо, навис над кроватью",
+      "role": "creature leaning over the bed",
       "path": "Assets/_Project/Models/CreatureLean.fbx",
       "status": "approved",
       "technical": {
@@ -524,7 +524,7 @@
         "materials Retro_*",
         "scale 1 unit = 1 m",
         "camera framing",
-        "creature identity from «Без слёз»"
+        "creature identity from \"Without Tears\""
       ],
       "source": {
         "kind": "authored",
@@ -533,7 +533,7 @@
         "created_at": "2026-11-27",
         "license": "project-owned",
         "attribution": "",
-        "prompt_or_source_record": "по пайплайну gamedev:create-game-assets; skeleton reused from Without tears/Art/blender/bathroom.py"
+        "prompt_or_source_record": "following the gamedev:create-game-assets pipeline; skeleton reused from Without tears/Art/blender/bathroom.py"
       },
       "verification": {
         "native_scale_reviewed": true,

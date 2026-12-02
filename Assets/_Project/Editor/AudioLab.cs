@@ -6,11 +6,11 @@ using UnityEngine;
 
 namespace SleepWell.EditorTools
 {
-    // Звуковая лаборатория (gamedev:audio-design, шаг «Measure, then listen»):
-    //  • запись выхода Unity в WAV через AudioRenderer — синхронно с кадрами, можно шагать EditorApplication.Step;
-    //  • громкость по ITU-R BS.1770: интегральная (LUFS, стробирование −70 и −10 LU) и пик (≈ true peak, 4× передискретизация);
-    //  • тестовый маршрут 3D: дыхание и шаги вокруг головы, над лицом, у ног, в шкафу.
-    // Всё запускается из Play mode (см. RunSpatialDemo / BeginCapture).
+    // Sound lab (gamedev:audio-design, the "Measure, then listen" step):
+    //  • records Unity's output to WAV via AudioRenderer — in sync with frames, can step with EditorApplication.Step;
+    //  • loudness per ITU-R BS.1770: integrated (LUFS, gating at −70 and −10 LU) and peak (≈ true peak, 4× oversampling);
+    //  • a 3D test route: breathing and footsteps around the head, above the face, at the feet, in the wardrobe.
+    // Everything runs from Play mode (see RunSpatialDemo / BeginCapture).
     public static class AudioLab
     {
         static List<float> captured;
@@ -21,7 +21,7 @@ namespace SleepWell.EditorTools
         {
             captured = new List<float>(48000 * 2 * 60);
             channels = AudioSettings.speakerMode == AudioSpeakerMode.Mono ? 1 : 2;
-            // «Mute Audio» в Game view глушит и запись — снимаем на время записи и потом возвращаем.
+            // "Mute Audio" in the Game view mutes the recording too — turn it off for the recording and restore it afterwards.
             wasMuted = EditorUtility.audioMasterMute;
             EditorUtility.audioMasterMute = false;
             Time.captureFramerate = 50;
@@ -31,14 +31,14 @@ namespace SleepWell.EditorTools
         public static void CaptureFrame()
         {
             int frames = AudioRenderer.GetSampleCountForCaptureFrame();
-            // Пока не было ни одного Render, счётчик стоит на нуле — первый кадр «прокачиваем» пустым буфером.
+            // Until the first Render the counter sits at zero — the first frame is primed with an empty buffer.
             var buf = new NativeArray<float>(Mathf.Max(frames, 1) * channels, Allocator.Temp);
             AudioRenderer.Render(buf);
             if (frames > 0) captured.AddRange(buf);
             buf.Dispose();
         }
 
-        /// <summary>Останавливает запись, пишет WAV, возвращает замер громкости.</summary>
+        /// <summary>Stops recording, writes the WAV, returns the loudness measurement.</summary>
         public static string EndCapture(string wavPath)
         {
             AudioRenderer.Stop();
@@ -49,9 +49,9 @@ namespace SleepWell.EditorTools
             return Measure(captured, channels, rate);
         }
 
-        // ------------------------------------------------------------------ тестовый маршрут
-        // На паузе (EditorApplication.Step) Unity держит источники на паузе — пишем при обычной игре,
-        // кадр за кадром из EditorApplication.update. Окно Unity должно быть активным (в фоне Play mode стоит).
+        // ------------------------------------------------------------------ test route
+        // When paused (EditorApplication.Step) Unity keeps sources paused — so we record during normal play,
+        // frame by frame from EditorApplication.update. The Unity window must be active (Play mode stalls in the background).
         public static string Status { get; private set; } = "";
 
         static AudioSource demoSrc;
@@ -64,17 +64,17 @@ namespace SleepWell.EditorTools
         static readonly Vector3 Wardrobe = new Vector3(1.7f, 1.0f, 0.7f);
         const int DemoFrames = 16 * 50;
 
-        /// <summary>16 с: круг вокруг головы (спереди → справа → сзади → слева), вверх над лицом, вниз к ногам, в шкаф.
-        /// Результат — в <see cref="Status"/>, когда запись закончится.</summary>
+        /// <summary>16 s: a circle around the head (front → right → back → left), up above the face, down to the feet, into the wardrobe.
+        /// The result goes to <see cref="Status"/> when the recording ends.</summary>
         public static string StartSpatialDemo(string wavPath)
         {
-            if (!Application.isPlaying) return Status = "нужен Play mode";
+            if (!Application.isPlaying) return Status = "Play mode required";
             EditorApplication.isPaused = false;
             demoListener = Object.FindAnyObjectByType<AudioListener>().transform;
             var night = Object.FindAnyObjectByType<NightController>();
             demoPlayer = AudioBus.GetSlider(Bus.Player);
             demoRoom = AudioBus.GetSlider(Bus.Room);
-            AudioBus.SetSlider(Bus.Player, 0f);   // слушаем только маршрут
+            AudioBus.SetSlider(Bus.Player, 0f);   // listen to the route only
             AudioBus.SetSlider(Bus.Room, 0f);
 
             demoSrc = SoundEmitter.Create(null, "AudioDemo", demoListener.TransformPoint(new Vector3(0, 0, 1.2f)), Bus.Monster, spatial: true, minDistance: 0.3f);
@@ -91,7 +91,7 @@ namespace SleepWell.EditorTools
             BeginCapture();
             EditorApplication.update -= DemoTick;
             EditorApplication.update += DemoTick;
-            return Status = "идёт запись";
+            return Status = "recording";
         }
 
         static void DemoTick()
@@ -102,11 +102,11 @@ namespace SleepWell.EditorTools
                 AudioRenderer.Stop();
                 Time.captureFramerate = 0;
                 EditorUtility.audioMasterMute = wasMuted;
-                Status = "прервано";
+                Status = "aborted";
                 return;
             }
-            // Окно Unity без фокуса — игра стоит, а этот обработчик всё равно вызывается: ждём нового кадра,
-            // иначе маршрут уедет вперёд, а в запись попадёт тишина.
+            // With the Unity window unfocused the game stalls, yet this handler is still called: wait for a new frame,
+            // otherwise the route runs ahead and silence ends up in the recording.
             if (Time.frameCount == lastGameFrame) return;
             lastGameFrame = Time.frameCount;
             CaptureFrame();
@@ -119,15 +119,15 @@ namespace SleepWell.EditorTools
             if (++demoFrame < DemoFrames) return;
             EditorApplication.update -= DemoTick;
             Status = EndCapture(demoPath);
-            Debug.Log($"Sleep Well: запись готова — {demoPath}: {Status}");
+            Debug.Log($"Sleep Well: recording ready — {demoPath}: {Status}");
             Object.Destroy(demoSrc.gameObject);
             AudioBus.SetSlider(Bus.Player, demoPlayer);
             AudioBus.SetSlider(Bus.Room, demoRoom);
         }
 
-        // ------------------------------------------------------------------ целая ночь с ботом — для громкости
-        // Шаг 8 скилла: «capture a representative session and meter it». Бот играет как осторожный игрок:
-        // закрывает глаза при пульсе ≤ 90, поправляет одеяло, плавно открывает при 150. Пишутся все шины разом.
+        // ------------------------------------------------------------------ a whole night with a bot — for loudness
+        // Step 8 of the skill: "capture a representative session and meter it". The bot plays like a careful player:
+        // closes the eyes at pulse ≤ 90, fixes the blanket, opens slowly at 150. All buses are recorded at once.
         static NightController capNight;
         static SleepInput capInput;
         static string capPath;
@@ -137,11 +137,11 @@ namespace SleepWell.EditorTools
 
         public static string StartNightCapture(string wavPath)
         {
-            if (!Application.isPlaying) return Status = "нужен Play mode";
+            if (!Application.isPlaying) return Status = "Play mode required";
             EditorApplication.isPaused = false;
             capNight = Object.FindAnyObjectByType<NightController>();
             capInput = Object.FindAnyObjectByType<SleepInput>();
-            capInput.enabled = false;                       // ввод даёт бот
+            capInput.enabled = false;                       // the bot provides the input
             foreach (var p in new[] { "Held", "Moving", "Released", "ReleasedSmooth", "Blanket", "Tap", "ClockHeld" })
                 SetInput(p, false);
             capPath = wavPath;
@@ -149,7 +149,7 @@ namespace SleepWell.EditorTools
             BeginCapture();
             EditorApplication.update -= NightTick;
             EditorApplication.update += NightTick;
-            return Status = "идёт запись ночи";
+            return Status = "recording the night";
         }
 
         static void SetInput(string property, bool value) =>
@@ -163,7 +163,7 @@ namespace SleepWell.EditorTools
                 AudioRenderer.Stop();
                 Time.captureFramerate = 0;
                 EditorUtility.audioMasterMute = wasMuted;
-                Status = "прервано";
+                Status = "aborted";
                 return;
             }
             if (Time.frameCount == lastGameFrame) return;
@@ -174,9 +174,9 @@ namespace SleepWell.EditorTools
             if (n.State == NightState.Morning || n.State == NightState.Dead)
             {
                 EditorApplication.update -= NightTick;
-                Status = EndCapture(capPath) + $", ночь: {n.State}, {n.NightTime:0} с";
+                Status = EndCapture(capPath) + $", night: {n.State}, {n.NightTime:0} s";
                 capInput.enabled = true;
-                Debug.Log($"Sleep Well: запись готова — {capPath}: {Status}");
+                Debug.Log($"Sleep Well: recording ready — {capPath}: {Status}");
                 return;
             }
             SetInput("Released", false); SetInput("ReleasedSmooth", false); SetInput("Blanket", false); SetInput("Tap", false);
@@ -188,14 +188,14 @@ namespace SleepWell.EditorTools
             }
         }
 
-        // ------------------------------------------------------------------ тот же маршрут офлайн (только свой синтез)
+        // ------------------------------------------------------------------ the same route offline (our synthesis only)
         [MenuItem("Sleep Well/Audio/Render Spatial Demo (offline)")]
         static void RenderSynthMenu() => Debug.Log("Sleep Well: " + RenderSynthDemo("Temp/Captures/spatial_synth.wav"));
 
         [MenuItem("Sleep Well/Audio/Record Spatial Demo (Play mode)")]
         static void RecordMenu() => Debug.Log("Sleep Well: " + StartSpatialDemo("Temp/Captures/spatial_playmode.wav"));
 
-        /// <summary>Положение источника на маршруте в координатах слушателя; occ — глушение (в шкафу).</summary>
+        /// <summary>Source position on the route in listener space; occ — occlusion (in the wardrobe).</summary>
         static Vector3 Route(float t, Vector3 wardrobeLocal, out float occ)
         {
             occ = 0f;
@@ -211,11 +211,11 @@ namespace SleepWell.EditorTools
         }
 
         /// <summary>
-        /// Маршрут через BinauralRenderer без звукового движка Unity: работает в Edit mode, детерминированно.
+        /// The route through BinauralRenderer without Unity's audio engine: works in Edit mode, deterministically.
         /// </summary>
         public static string RenderSynthDemo(string wavPath)
         {
-            const int rate = 44100;                                     // частота ProceduralAudio
+            const int rate = 44100;                                     // the ProceduralAudio sample rate
             float seconds = DemoFrames / 50f;
             int total = Mathf.CeilToInt(seconds * rate);
             var mono = new float[total];
@@ -226,7 +226,7 @@ namespace SleepWell.EditorTools
             for (int k = 0; k < 4; k++) takes[k] = Samples(ProceduralAudio.Footstep(k));
             var rng = new System.Random(1);
             int last = -1;
-            for (float te = 0f; te < seconds; te += 0.5f)               // шаги как SoundPool: другой дубль, ±1 полутон, ±2 дБ
+            for (float te = 0f; te < seconds; te += 0.5f)               // steps like SoundPool: a different take, ±1 semitone, ±2 dB
             {
                 int k = rng.Next(4);
                 if (k == last) k = (k + 1 + rng.Next(3)) % 4;
@@ -272,7 +272,7 @@ namespace SleepWell.EditorTools
             return d;
         }
 
-        // ------------------------------------------------------------------ WAV и громкость
+        // ------------------------------------------------------------------ WAV and loudness
         static void WriteWav(string path, List<float> s, int ch, int rate)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
@@ -291,7 +291,7 @@ namespace SleepWell.EditorTools
             public double Run(double x) { double y = b0 * x + z1; z1 = b1 * x - a1 * y + z2; z2 = b2 * x - a2 * y; return y; }
         }
 
-        // K-фильтр BS.1770 для любой частоты (формулы как в pyloudnorm).
+        // The BS.1770 K-filter for any sample rate (formulas as in pyloudnorm).
         static Biquad[] KWeighting(int rate)
         {
             double K = System.Math.Tan(System.Math.PI * 1681.974450955533 / rate), Q = 0.7071752369554196;
@@ -308,7 +308,7 @@ namespace SleepWell.EditorTools
         public static string Measure(List<float> s, int ch, int rate)
         {
             int frames = s.Count / ch;
-            if (frames < rate) return "слишком коротко";
+            if (frames < rate) return "too short";
             var power = new double[frames];
             for (int c = 0; c < ch; c++)
             {
@@ -316,7 +316,7 @@ namespace SleepWell.EditorTools
                 for (int i = 0; i < frames; i++)
                 {
                     double y = k[1].Run(k[0].Run(s[i * ch + c]));
-                    power[i] += y * y;                                   // L и R с весом 1
+                    power[i] += y * y;                                   // L and R with weight 1
                 }
             }
             int block = (int)(0.4 * rate), hop = block / 4;
@@ -335,7 +335,7 @@ namespace SleepWell.EditorTools
             double mean2 = 0; foreach (var z in gated2) mean2 += z; mean2 /= System.Math.Max(1, gated2.Count);
             double integrated = gated2.Count > 0 ? Lufs(mean2) : double.NegativeInfinity;
 
-            double peak = 0;                                             // ≈ true peak: 4 точки между сэмплами (Катмулл — Ром)
+            double peak = 0;                                             // ≈ true peak: 4 points between samples (Catmull–Rom)
             for (int c = 0; c < ch; c++)
                 for (int i = 1; i + 2 < frames; i++)
                 {
@@ -348,7 +348,7 @@ namespace SleepWell.EditorTools
                     }
                 }
             double tp = 20 * System.Math.Log10(System.Math.Max(peak, 1e-9));
-            return $"I = {integrated:0.0} LUFS, пик ≈ {tp:0.0} dBTP, {frames / (double)rate:0.0} с, {rate} Гц, {ch} кан.";
+            return $"I = {integrated:0.0} LUFS, peak ≈ {tp:0.0} dBTP, {frames / (double)rate:0.0} s, {rate} Hz, {ch} ch.";
         }
     }
 }

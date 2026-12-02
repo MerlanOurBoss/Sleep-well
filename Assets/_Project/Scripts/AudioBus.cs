@@ -5,15 +5,15 @@ namespace SleepWell
     public enum Bus { Player, Monster, Room, UI }
 
     /// <summary>
-    /// Шины звука по gamedev:audio-design. Каждый источник играет в шину; слайдеры и «снимки» микса
-    /// действуют на шину, а не на отдельные клипы.
-    ///   Player  — внутри головы: сердце, своё дыхание, гул паралича;
-    ///   Monster — шаги, скрипы, шёпот, дыхание существа;
-    ///   Room    — часы, шорох одеяла;
-    ///   UI      — интерфейс (пока пусто).
-    /// AudioMixer из кода не собрать (у Unity нет публичного API для групп и эффектов), поэтому шины здесь,
-    /// а применяет их SoundEmitter в OnAudioFilterRead каждого источника.
-    /// Значения читаются из аудиопотока: только float, запись атомарна.
+    /// Sound buses per gamedev:audio-design. Every source plays into a bus; sliders and mix "snapshots"
+    /// act on the bus, not on individual clips.
+    ///   Player  — inside the head: heart, your own breathing, the paralysis hum;
+    ///   Monster — footsteps, creaks, whispers, the creature's breathing;
+    ///   Room    — the clock, the rustle of the blanket;
+    ///   UI      — interface (empty for now).
+    /// An AudioMixer can't be built from code (Unity has no public API for groups and effects), so the buses live here,
+    /// and SoundEmitter applies them in each source's OnAudioFilterRead.
+    /// Values are read from the audio thread: floats only, writes are atomic.
     /// </summary>
     public static class AudioBus
     {
@@ -24,14 +24,14 @@ namespace SleepWell
         static float master = 1f;
 
         /// <summary>
-        /// Подгонка общего уровня под мобильную цель скилла: −18 ± 2 LUFS, пик не выше −1 dBTP.
-        /// Замер 2026-11-28 (AudioLab, ночь с ботом, 60 с): −21.2 LUFS, пик −2.9 dBTP при 1.0.
-        /// До −18 не дотянуть без перегруза — пики дают удары сердца, а они почти не весят в LUFS;
-        /// поэтому +1.6 дБ: −19.6 LUFS, пик −1.3 dBTP. Перемерить после замены звуков на записи.
+        /// Overall level fitted to the skill's mobile target: −18 ± 2 LUFS, peak no higher than −1 dBTP.
+        /// Measured 2026-11-28 (AudioLab, a night with the bot, 60 s): −21.2 LUFS, peak −2.9 dBTP at 1.0.
+        /// −18 can't be reached without clipping — the peaks are heartbeats, and they barely weigh in LUFS;
+        /// hence +1.6 dB: −19.6 LUFS, peak −1.3 dBTP. Re-measure after replacing the sounds with recordings.
         /// </summary>
         public static float MasterTrim = 1.2f;
 
-        /// <summary>Слайдер 0..1. Как советует скилл — по квадрату: изменение слышно по всему ходу, 0 — тишина.</summary>
+        /// <summary>Slider 0..1. Squared, as the skill advises: the change is audible across the whole range, 0 — silence.</summary>
         public static void SetSlider(Bus bus, float value) => slider[(int)bus] = Mathf.Clamp01(value);
         public static void SetMaster(float value) => master = Mathf.Clamp01(value);
         public static float GetSlider(Bus bus) => slider[(int)bus];
@@ -42,15 +42,15 @@ namespace SleepWell
             return s * s * master * master * duck[(int)bus] * mask[(int)bus] * MasterTrim;
         }
 
-        /// <summary>Маскировка шины громким звуком (звонит телефон — шагов монстра не слышно): 1 — как есть, 0 — тишина.</summary>
+        /// <summary>A bus masked by a loud sound (the phone rings — the monster's footsteps can't be heard): 1 — as is, 0 — silence.</summary>
         public static void SetMask(Bus bus, float value) => mask[(int)bus] = Mathf.Clamp01(value);
 
-        /// <summary>0 — чисто, 1 — «как в вате» (низкочастотный фильтр шины).</summary>
+        /// <summary>0 — clean, 1 — "cotton wool" (the bus low-pass filter).</summary>
         public static float Muffle(Bus bus) => muffle[(int)bus];
 
         /// <summary>
-        /// Снимок микса «сонный паралич»: мир глохнет и уходит, как в вате; внутри головы — без изменений.
-        /// p — 0 обычно, 1 — паралич (плавность задаёт вызывающий).
+        /// The "sleep paralysis" mix snapshot: the world goes muffled and distant, as if through cotton wool; inside the head — unchanged.
+        /// p — 0 normally, 1 — paralysis (the caller sets the smoothing).
         /// </summary>
         public static void SetParalysis(float p)
         {

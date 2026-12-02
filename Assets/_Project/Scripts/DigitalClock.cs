@@ -2,24 +2,24 @@ using UnityEngine;
 
 namespace SleepWell
 {
-    // Табло электронных часов: «Ч:ММ» семисегментными цифрами, двоеточие мигает.
-    // Сегменты — квады с материалами Retro PS1: горящий и погасший (их чуть видно, как на настоящем табло).
-    // Объект стоит на табло: локальная X — вправо для смотрящего, −Z — к нему.
+    // Digital clock display: "H:MM" in seven-segment digits, the colon blinks.
+    // Segments are quads with Retro PS1 materials: lit and unlit (the unlit ones are faintly visible, as on a real display).
+    // The object sits on the display: local X points right for the viewer, −Z toward them.
     public class DigitalClock : MonoBehaviour
     {
         [SerializeField] NightController night;
         [SerializeField] Material on, off;
-        [Tooltip("Высота цифры, м")]
+        [Tooltip("Digit height, m")]
         [SerializeField] float digitHeight = 0.05f;
 
-        // Сегменты a b c d e f g для цифр 0–9 (биты 0..6).
+        // Segments a b c d e f g for digits 0–9 (bits 0..6).
         static readonly byte[] Digits = { 0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F };
 
         MeshRenderer[,] segments;
         MeshRenderer[] colon;
         int shown = -1;
         bool colonShown;
-        const int AllOn = -2, AllOff = -3;   // «88:88» и погасшее табло вместо минут
+        const int AllOn = -2, AllOff = -3;   // "88:88" and a blank display instead of minutes
         float glitchWait = 4f, glitchLeft;
         int glitchMode, glitchShift;
         Mesh quad;
@@ -61,7 +61,7 @@ namespace SleepWell
             return mr;
         }
 
-        // Квад 1×1 лицом к −Z, с белым цветом вершин: Retro PS1 умножает на него.
+        // A 1×1 quad facing −Z, with white vertex colors: Retro PS1 multiplies by them.
         static Mesh BuildQuad()
         {
             var m = new Mesh { name = "ClockSegment" };
@@ -73,7 +73,7 @@ namespace SleepWell
             return m;
         }
 
-        // После бессонной ночи часы врут: то другое время, то «88:88», то мигают. Глазам больше нельзя верить.
+        // After a sleepless night the clock lies: a different time, then "88:88", then blinking. You can't trust your eyes anymore.
         void Update()
         {
             int minutes = Mathf.FloorToInt(night.ClockHours * 60f) % (24 * 60);
@@ -94,9 +94,9 @@ namespace SleepWell
             {
                 switch (glitchMode)
                 {
-                    case 0: minutes = ((minutes + glitchShift) % 1440 + 1440) % 1440; break;   // другое время
+                    case 0: minutes = ((minutes + glitchShift) % 1440 + 1440) % 1440; break;   // a different time
                     case 1: minutes = AllOn; blink = true; break;                               // «88:88»
-                    default:                                                                    // гаснут и мигают
+                    default:                                                                    // go dark and blink
                         if (Mathf.Repeat(Time.time, 0.23f) < 0.12f) { minutes = AllOff; blink = false; }
                         break;
                 }
@@ -110,7 +110,7 @@ namespace SleepWell
                 else
                 {
                     int hh = minutes / 60, mm = minutes % 60;
-                    SetDigit(0, hh >= 10 ? hh / 10 : -1);          // ведущий ноль не горит: « 3:47»
+                    SetDigit(0, hh >= 10 ? hh / 10 : -1);          // no leading zero: " 3:47"
                     SetDigit(1, hh % 10);
                     SetDigit(2, mm / 10);
                     SetDigit(3, mm % 10);

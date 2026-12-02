@@ -2,24 +2,24 @@ using UnityEngine;
 
 namespace SleepWell
 {
-    // Повернуть голову к часам на тумбочке при открытых глазах: пока держишь C, кнопку мыши или палец в правой части
-    // экрана; отпустил — голова возвращается. Закрыл глаза — голова сама ложится прямо.
-    // Здесь только считается поворот; на камеру его кладёт PrototypeView в LateUpdate (вместе с дрожью от пульса).
+    // Turn the head to the clock on the nightstand with open eyes: while C, a mouse button or a finger on the right side
+    // of the screen is held; release — the head turns back. Close the eyes — the head settles straight by itself.
+    // Only the turn is computed here; PrototypeView applies it to the camera in LateUpdate (together with the pulse tremor).
     public class HeadTurn : MonoBehaviour
     {
         [SerializeField] NightController night;
         [SerializeField] SleepInput input;
         [SerializeField] Transform head;
-        [Tooltip("На что смотреть — табло часов")]
+        [Tooltip("What to look at — the clock display")]
         [SerializeField] Transform clock;
         [SerializeField] float turnTime = 0.45f;
-        [Tooltip("Угол обзора, когда всматриваешься в часы: на 240 строках цифры иначе не прочесть")]
+        [Tooltip("Field of view while peering at the clock: otherwise the digits can't be read at 240 lines")]
         [SerializeField] float clockFov = 28f;
 
         public bool LookingAtClock { get; private set; }
-        /// <summary>Поворот головы сейчас (без дрожи).</summary>
+        /// <summary>Current head turn (without tremor).</summary>
         public Quaternion Look { get; private set; }
-        /// <summary>Угол обзора сейчас: сужается, пока смотришь на часы.</summary>
+        /// <summary>Current field of view: narrows while looking at the clock.</summary>
         public float FieldOfView { get; private set; }
 
         Quaternion straight, toClock;

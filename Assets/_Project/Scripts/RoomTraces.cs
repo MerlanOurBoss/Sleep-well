@@ -2,19 +2,19 @@ using UnityEngine;
 
 namespace SleepWell
 {
-    // Утренние следы: со 2-й ночи комната к началу ночи чуть не та, что вчера — дверь приоткрыта, дверца шкафа
-    // распахнута, стул с пальто стоит ближе к кровати, люстра качается без ветра. Ничего не происходит — просто
-    // жутко. Одна перемена за ночь (не та же, что вчера); в финал — все сразу. Ночью 9+ дверь открывает NightEvents.
-    // Модели вращаются вокруг петель: у FBX точка опоры в начале координат комнаты, поэтому поворачиваем вокруг точки.
+    // Morning traces: from night 2 the room is slightly not the same as yesterday when the night starts — the door is ajar, the wardrobe door
+    // is wide open, the chair with the coat stands closer to the bed, the ceiling lamp sways without wind. Nothing happens — it's just
+    // creepy. One change per night (not the same as yesterday); in the finale — all at once. On night 9+ NightEvents opens the door.
+    // Models rotate around their hinges: the FBX pivot is at the room origin, so we rotate around a point.
     public class RoomTraces : MonoBehaviour
     {
         enum Trace { DoorAjar, WardrobeOpen, ChairCloser, LampSway }
 
         [SerializeField] NightController night;
         [SerializeField] Transform door, wardrobeDoor, chair, coat, lamp;
-        [Tooltip("Петли и точки крепления (мир): дверь, дверца шкафа, люстра — к потолку")]
+        [Tooltip("Hinges and mount points (world): the door, the wardrobe door, the ceiling lamp mount")]
         [SerializeField] Vector3 doorHinge = new(-1.96f, 0f, 0.96f), wardrobeHinge = new(1.39f, 0f, 1.29f), lampMount = new(0f, 2.6f, 0.3f);
-        [Tooltip("Насколько приоткрыта дверь утром и как далеко сдвинут стул")]
+        [Tooltip("How far the door is ajar in the morning and how far the chair is moved")]
         [SerializeField] float doorAjar = 25f, wardrobeOpen = 105f;
         [SerializeField] Vector3 chairShift = new(0.45f, 0f, -0.55f);
         [SerializeField] float chairTurn = 25f;
@@ -28,7 +28,7 @@ namespace SleepWell
 
         void Awake()
         {
-            // дверца шкафа, распахнутая к ночи, скрипит через секунду — взгляд сам идёт туда
+            // the wardrobe door, opened by nightfall, creaks a second later — the eye goes there by itself
             creak = ProceduralAudio.Creak(2);
             wardrobeSound = SoundEmitter.Create(null, "Audio_WardrobeDoor", wardrobeHinge + new Vector3(-0.1f, 1.1f, -0.3f), Bus.Room, spatial: true, minDistance: 0.5f);
             wardrobeSound.transform.SetParent(transform, true);
@@ -51,7 +51,7 @@ namespace SleepWell
 
         void OnNightStarted()
         {
-            // вчерашнее — на место
+            // yesterday's changes go back
             doorAngle = doorTarget = 0f;
             lampSwing = 0f;
             wardrobeCreakIn = -1f;
@@ -84,7 +84,7 @@ namespace SleepWell
                     break;
                 case Trace.ChairCloser:
                     var q = Quaternion.Euler(0f, chairTurn, 0f);
-                    Vector3 c = chairPose.pos + chairShift;   // поворачиваем стул с пальто вокруг середины стула
+                    Vector3 c = chairPose.pos + chairShift;   // turn the chair with the coat around the middle of the chair
                     chair.SetPositionAndRotation(c, q * chairPose.rot);
                     coat.SetPositionAndRotation(c + q * (coatPose.pos - chairPose.pos), q * coatPose.rot);
                     break;
@@ -92,7 +92,7 @@ namespace SleepWell
             }
         }
 
-        /// <summary>Дверь в комнату медленно открывается сама (событие ночи).</summary>
+        /// <summary>The bedroom door slowly opens by itself (a night event).</summary>
         public void OpenDoor(float angle) => doorTarget = angle;
 
         void Update()
@@ -103,12 +103,12 @@ namespace SleepWell
                 wardrobeSound.PlayOneShot(creak, 0.8f);
             }
 
-            doorAngle = Mathf.MoveTowards(doorAngle, doorTarget, 18f * Time.deltaTime);   // 70° — около 4 с
+            doorAngle = Mathf.MoveTowards(doorAngle, doorTarget, 18f * Time.deltaTime);   // 70° — about 4 s
             Turn(door, doorPose, doorHinge, Quaternion.Euler(0f, doorAngle, 0f));
 
             if (lampSwing > 0f)
             {
-                // качается и затухает за ~40 с — будто только что задели
+                // sways and fades over ~40 s — as if just bumped
                 lampSwing = Mathf.MoveTowards(lampSwing, 0.15f, Time.deltaTime / 40f);
                 float a = 7f * lampSwing * Mathf.Sin(Time.time * 1.9f);
                 Turn(lamp, lampPose, lampMount, Quaternion.Euler(a, 0f, a * 0.4f));

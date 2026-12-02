@@ -4,8 +4,8 @@ using UnityEngine;
 namespace SleepWell
 {
     /// <summary>
-    /// Несколько дублей одного звука (gamedev:audio-design, «SFX variation»): каждый раз другой дубль,
-    /// не тот же, что в прошлый раз, высота ±1 полутон, громкость ±2 дБ — без «пулемёта» одинаковых шагов.
+    /// Several takes of one sound (gamedev:audio-design, "SFX variation"): a different take each time,
+    /// never the same as last time, pitch ±1 semitone, volume ±2 dB — no "machine gun" of identical steps.
     /// </summary>
     public sealed class SoundPool
     {

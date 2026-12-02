@@ -3,16 +3,16 @@ using UnityEngine;
 namespace SleepWell
 {
     /// <summary>
-    /// Собственный бинауральный синтез (без плагинов). Не зависит от звукового движка Unity: тот же код работает
-    /// в OnAudioFilterRead (SoundEmitter) и офлайн (AudioLab пишет из него тестовый WAV).
-    ///   • задержка между ушами (ITD, формула Вудворта: до 0.66 мс) — главная подсказка «слева/справа»;
-    ///   • тень головы: дальнее ухо тише и глуше (ILD), у самого лица разница резче — «дышит над ухом»;
-    ///   • сзади — темнее (ушная раковина закрывает верха);
-    ///   • «ушная» вырезка 5.5–10 кГц поднимается вместе с источником — подсказка «сверху/снизу»;
-    ///   • затухание с расстоянием, поглощение воздухом, глушение (шкаф, кровать);
-    ///   • ранние отражения маленькой комнаты, тем заметнее, чем дальше источник;
-    ///   • шина: громкость и «вата» (AudioBus).
-    /// SetTarget — из основного потока, Process — из аудиопотока (только float, запись атомарна).
+    /// Our own binaural synthesis (no plugins). Independent of Unity's audio engine: the same code runs
+    /// in OnAudioFilterRead (SoundEmitter) and offline (AudioLab writes a test WAV with it).
+    ///   • interaural delay (ITD, Woodworth's formula: up to 0.66 ms) — the main left/right cue;
+    ///   • head shadow: the far ear is quieter and duller (ILD), right at the face the difference is sharper — "breathing over your ear";
+    ///   • behind — darker (the pinna blocks the highs);
+    ///   • the pinna notch at 5.5–10 kHz rises with the source — the above/below cue;
+    ///   • distance attenuation, air absorption, occlusion (wardrobe, bed);
+    ///   • early reflections of a small room, more noticeable the farther the source;
+    ///   • bus: volume and "cotton wool" (AudioBus).
+    /// SetTarget — from the main thread, Process — from the audio thread (floats only, writes are atomic).
     /// </summary>
     public sealed class BinauralRenderer
     {
@@ -43,7 +43,7 @@ namespace SleepWell
             for (int i = 0; i < TapMs.Length; i++) tapSamples[i] = Mathf.RoundToInt(TapMs[i] * 0.001f * fs);
         }
 
-        /// <summary>Где источник относительно головы: азимут (+ справа), высота (+ вверх) в радианах, расстояние в м, глушение 0..1.</summary>
+        /// <summary>Where the source is relative to the head: azimuth (+ right), elevation (+ up) in radians, distance in m, occlusion 0..1.</summary>
         public void SetTarget(float azimuth, float elevation, float distance, float occlusion)
         {
             tAz = azimuth;
@@ -52,7 +52,7 @@ namespace SleepWell
             tOcc = occlusion;
         }
 
-        /// <summary>Те же цели из точки в координатах слушателя (x — вправо, y — вверх, z — вперёд).</summary>
+        /// <summary>The same targets from a point in listener space (x — right, y — up, z — forward).</summary>
         public void SetTarget(Vector3 local, float occlusion)
         {
             float d = local.magnitude;
@@ -61,18 +61,18 @@ namespace SleepWell
 
         float Lp(float cutoff) => 1f - Mathf.Exp(-2f * Mathf.PI * Mathf.Min(cutoff, 0.45f * fs) / fs);
 
-        /// <summary>Вход — моно (в обоих каналах одно и то же), выход — бинауральное стерео на месте.</summary>
+        /// <summary>Input is mono (the same in both channels), output is binaural stereo in place.</summary>
         public void Process(float[] data, int channels, float targetBus, float muffle)
         {
             int frames = data.Length / channels;
             float az = tAz, el = tEl, dist = Mathf.Max(tDist, 0.05f), occ = tOcc;
-            float side = Mathf.Sin(az) * Mathf.Cos(el);              // +1 справа, −1 слева
+            float side = Mathf.Sin(az) * Mathf.Cos(el);              // +1 right, −1 left
             float lat = Mathf.Abs(side);
             float phi = Mathf.Asin(lat);
             float itd = HeadRadius / SpeedOfSound * (phi + Mathf.Sin(phi)) * fs;
             bool rightNear = side >= 0f;
             float back = Mathf.Max(0f, -Mathf.Cos(az)) * Mathf.Cos(el);
-            float close = Mathf.Clamp01((0.6f - dist) / 0.5f);       // близкое поле — у самого лица
+            float close = Mathf.Clamp01((0.6f - dist) / 0.5f);       // near field — right at the face
 
             float g = Mathf.Min(1f, minDistance / dist) * Mathf.Lerp(1f, 0.45f, occ);
             float farGain = Mathf.Lerp(1f, 0.42f, lat) * Mathf.Lerp(1f, 0.55f, close * lat);
@@ -90,7 +90,7 @@ namespace SleepWell
                           * (1f - 0.5f * occ);
             float aRefl = Lp(Mathf.Min(3500f, Mathf.Lerp(18000f, 500f, muffle)));
 
-            // «ушная» вырезка: снизу ~5.5 кГц, сверху ~10 кГц (peaking EQ −10 дБ, RBJ)
+            // pinna notch: below ~5.5 kHz, above ~10 kHz (peaking EQ −10 dB, RBJ)
             float f0 = Mathf.Lerp(5500f, 10000f, (el / (Mathf.PI / 2f) + 1f) * 0.5f);
             float A = Mathf.Pow(10f, -10f / 40f), w0 = 2f * Mathf.PI * Mathf.Min(f0, 0.45f * fs) / fs;
             float alpha = Mathf.Sin(w0) / (2f * 2.2f), cw = Mathf.Cos(w0);
@@ -109,7 +109,7 @@ namespace SleepWell
                 lpL += (taL - lpL) * kSmooth;
                 lpR += (taR - lpR) * kSmooth;
                 gRoom += (tRoom - gRoom) * kSmooth;
-                delL = Mathf.MoveTowards(delL, tdL, 0.02f);         // медленно — без «свиста» при повороте головы
+                delL = Mathf.MoveTowards(delL, tdL, 0.02f);         // slowly — no "whistle" when the head turns
                 delR = Mathf.MoveTowards(delR, tdR, 0.02f);
 
                 float l = Read(delL), r = Read(delR);

@@ -3,11 +3,11 @@ using UnityEngine.InputSystem;
 
 namespace SleepWell
 {
-    // ПК: пробел держать — глаза закрыты, отпустить — резко, Shift+отпустить — плавно, S — одеяло, мышь не трогать.
-    //     Зажать кнопку мыши в правой части экрана или C — смотреть на часы, пока держишь.
-    // Телефон: держать палец не сдвигая, сдвинуть вверх и отпустить — плавно, свайп вторым пальцем вниз — одеяло.
-    //     Держать палец в правой части экрана — смотреть на часы; такое касание глаза не закрывает.
-    // Сонный паралич: держать (пробел, палец где угодно) — вдох, отпустить — выдох.
+    // PC: hold Space — eyes closed, release — sharp, Shift+release — slow, S — blanket, don't touch the mouse.
+    //     Hold a mouse button on the right side of the screen or C — look at the clock while held.
+    // Phone: hold a finger without moving it, slide up and release — slow, swipe down with a second finger — blanket.
+    //     Hold a finger on the right side of the screen — look at the clock; such a touch doesn't close the eyes.
+    // Sleep paralysis: hold (Space, a finger anywhere) — inhale, release — exhale.
     public class SleepInput : MonoBehaviour
     {
         [SerializeField] SleepTuning tuning;
@@ -18,12 +18,12 @@ namespace SleepWell
         public bool ReleasedSmooth { get; private set; }
         public bool Blanket { get; private set; }
         public bool Tap { get; private set; }
-        /// <summary>Зажаты C, кнопка мыши или палец, нажатые в зоне часов (правая часть экрана) — смотреть на часы, пока держишь.</summary>
+        /// <summary>C, a mouse button or a finger pressed in the clock zone (right side of the screen) is held — look at the clock while held.</summary>
         public bool ClockHeld { get; private set; }
-        /// <summary>Вдох в сонном параличе: пробел или палец где угодно, кроме кнопок интерфейса (часы в параличе не нужны).</summary>
+        /// <summary>Inhale in sleep paralysis: Space or a finger anywhere except interface buttons (the clock isn't needed in paralysis).</summary>
         public bool BreathHeld { get; private set; }
 
-        /// <summary>Есть ли под точкой экрана кнопка или ползунок интерфейса (задаёт GameUI). Такие нажатия — интерфейсу, не игре.</summary>
+        /// <summary>Whether an interface button or slider is under a screen point (set by GameUI). Such presses go to the interface, not the game.</summary>
         public static System.Func<Vector2, bool> PointerOverUi;
 
         bool touchSmooth, touchForClock, touchForUi, mouseForClock;
@@ -72,8 +72,8 @@ namespace SleepWell
                     touchForClock = !touchForUi && InClockZone(p.position.ReadValue());
                     Tap = !touchForUi;
                 }
-                // Касание в зоне часов — только взгляд на часы, по кнопке интерфейса — только интерфейс:
-                // глаза такие касания не закрывают и не открывают.
+                // A touch in the clock zone is only a glance at the clock, on an interface button — only the interface:
+                // such touches neither close nor open the eyes.
                 bool forGame = !touchForClock && !touchForUi;
                 ClockHeld |= touchForClock && p.press.isPressed;
                 if (p.press.isPressed && forGame)

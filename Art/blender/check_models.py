@@ -1,7 +1,7 @@
-# Проверки геометрии из gamedev:create-game-assets (3D gates) для коллекций в открытой сцене Blender.
-#   exec(open(r"<проект>/Art/blender/check_models.py", encoding="utf-8").read())  → result
-# Считает: треугольники, грани нулевой площади, висячие вершины и рёбра, рёбра с 3+ гранями,
-# плотность текселей (px/м) по материалам — разброс показывает, насколько ровно лежат текстуры.
+# Geometry checks from gamedev:create-game-assets (3D gates) for the collections in the open Blender scene.
+#   exec(open(r"<project>/Art/blender/check_models.py", encoding="utf-8").read())  → result
+# Counts: triangles, zero-area faces, loose vertices and edges, edges with 3+ faces,
+# texel density (px/m) per material — the spread shows how evenly the textures are laid out.
 import bpy, bmesh, statistics
 
 TEX_PX = {"Retro_Wallpaper": 64, "Retro_Ceiling": 64, "Retro_Floor": 64, "Retro_Rug": 32, "Retro_Wood": 32,

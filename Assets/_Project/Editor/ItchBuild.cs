@@ -5,12 +5,12 @@ using UnityEngine;
 
 namespace SleepWell.EditorTools
 {
-    // Сборки для itch.io (gamedev:itch-publish): портативная папка, ровно то, что запускает игрок, — без установщика,
-    // без архивов внутри (butler сам сжимает и шлёт только разницу), без отладочных символов.
-    //   Sleep Well → Build → Windows (itch.io)  — Builds/itch/windows, канал «windows»
-    //   Sleep Well → Build → Android (itch.io)  — Builds/itch/android, канал «android» (нужен модуль Android в Unity Hub)
-    // Заливка — Tools/itch-push.ps1 (сначала --dry-run). WebGL не собираем: объёмный звук идёт через OnAudioFilterRead,
-    // а в браузерной сборке Unity его нет.
+    // Builds for itch.io (gamedev:itch-publish): a portable folder with exactly what the player runs — no installer,
+    // no archives inside (butler compresses and sends only the difference itself), no debug symbols.
+    //   Sleep Well → Build → Windows (itch.io)  — Builds/itch/windows, channel "windows"
+    //   Sleep Well → Build → Android (itch.io)  — Builds/itch/android, channel "android" (needs the Android module in Unity Hub)
+    // Upload — Tools/itch-push.ps1 (--dry-run first). No WebGL build: the spatial sound goes through OnAudioFilterRead,
+    // and Unity's browser build doesn't have it.
     public static class ItchBuild
     {
         const string Root = "Builds/itch";
@@ -22,11 +22,11 @@ namespace SleepWell.EditorTools
         {
             string dir = Path.Combine(Root, "windows");
             if (!Build(BuildTarget.StandaloneWindows64, Path.Combine(dir, Exe + ".exe"), dir)) return;
-            // отладочные данные Burst, исходники IL2CPP («…BackUpThisFolder_ButDontShipItWithYourGame») и символы игроку не нужны
+            // Burst debug data, IL2CPP sources ("…BackUpThisFolder_ButDontShipItWithYourGame") and symbols aren't needed by the player
             foreach (var d in Directory.GetDirectories(dir, "*DoNotShip*")) Directory.Delete(d, true);
             foreach (var d in Directory.GetDirectories(dir, "*DontShip*")) Directory.Delete(d, true);
             foreach (var f in Directory.GetFiles(dir, "*.pdb", SearchOption.AllDirectories)) File.Delete(f);
-            // приложение itch запускает то, что указано в манифесте
+            // the itch app launches what the manifest points to
             File.WriteAllText(Path.Combine(dir, ".itch.toml"),
                 "[[actions]]\nname = \"play\"\npath = \"" + Exe + ".exe\"\n");
             Debug.Log($"Sleep Well: Windows build for itch.io ready in {dir} (version {PlayerSettings.bundleVersion})");
@@ -37,7 +37,7 @@ namespace SleepWell.EditorTools
         {
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
             {
-                Debug.LogError("Sleep Well: модуль Android Build Support не установлен — добавь его в Unity Hub (Installs → 6000.6.5f1 → Add modules).");
+                Debug.LogError("Sleep Well: the Android Build Support module is not installed — add it in Unity Hub (Installs → 6000.6.5f1 → Add modules).");
                 return;
             }
             string dir = Path.Combine(Root, "android");
@@ -47,7 +47,7 @@ namespace SleepWell.EditorTools
 
         static bool Build(BuildTarget target, string path, string dir)
         {
-            if (Directory.Exists(dir)) Directory.Delete(dir, true);   // в папке — только эта сборка
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);   // only this build in the folder
             Directory.CreateDirectory(dir);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {

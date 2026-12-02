@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace SleepWell
 {
-    // Звуки игрока и комнаты: сердце (темп = пульс), своё дыхание (медленнее по мере сна), часы, одеяло, гул паралича.
-    // Сердце, дыхание и гул — в шине Player («в голове», без объёма); часы и одеяло — в шине Room, объёмные.
-    // Паралич — снимок микса шин (AudioBus.SetParalysis): мир глохнет, как в вате.
+    // Player and room sounds: heart (tempo = pulse), your own breathing (slower as you fall asleep), the clock, the blanket, the paralysis hum.
+    // Heart, breathing and hum go to the Player bus ("in the head", not spatial); the clock and blanket — to the Room bus, spatial.
+    // Paralysis is a bus mix snapshot (AudioBus.SetParalysis): the world goes muffled, as if through cotton wool.
     public class SleepAudio : MonoBehaviour
     {
         [SerializeField] NightController night;
@@ -65,8 +65,8 @@ namespace SleepWell
             heart.PlayOneShot(heartClip, vol);
         }
 
-        // Паралич: своё дыхание звучит в такт подсказке — по нему и дышишь. Клип: вдох 0–1.1 с, выдох 1.4–2.8 с;
-        // на высоте 0.72 вдох кончается к 1.53 с, выдох — 1.94–3.89 с (подсказка: вдох 1.6, выдох 2.2).
+        // Paralysis: your own breathing plays in time with the cue — you breathe along with it. Clip: inhale 0–1.1 s, exhale 1.4–2.8 s;
+        // at pitch 0.72 the inhale ends by 1.53 s, the exhale is 1.94–3.89 s (cue: inhale 1.6, exhale 2.2).
         void OnBreathCue()
         {
             breath.pitch = 0.72f;
@@ -88,10 +88,10 @@ namespace SleepWell
         {
             bool active = night.State != NightState.Dead && night.State != NightState.Morning && night.State != NightState.Idle;
 
-            // Паралич: мир глохнет, как в вате (снимок микса шин), остаются сердце и гул.
+            // Paralysis: the world goes muffled, as if through cotton wool (bus mix snapshot); the heart and the hum remain.
             paralysisMix = Mathf.MoveTowards(paralysisMix, Paralysis ? 1f : 0f, Time.deltaTime * 3f);
             AudioBus.SetParalysis(paralysisMix);
-            // Гул — и предупреждение: глаза закрыты, а дрёма уже опасная (открыть резко — паралич).
+            // The hum is also a warning: the eyes are closed, and drowsiness is already dangerous (a sharp opening means paralysis).
             bool drowsy = night.EyesShut && night.Drowsiness >= night.Tuning.dangerDrowsiness;
             hum.volume = Mathf.MoveTowards(hum.volume, Paralysis ? 0.25f : drowsy ? 0.08f : 0f, Time.deltaTime * (drowsy ? 0.3f : 2f));
 
@@ -99,7 +99,7 @@ namespace SleepWell
             if (tickTimer <= 0 && active)
             {
                 tickTimer = 1f;
-                clock.PlayOneShot(tickClip, 0.1f);   // раньше 0.3 при громкости источника 0.35
+                clock.PlayOneShot(tickClip, 0.1f);   // was 0.3 at source volume 0.35
             }
 
             breathTimer -= Time.deltaTime;

@@ -1,5 +1,5 @@
-# Помощники для сборки низкополигональных моделей прямо из Python — взяты из «Без слёз».
-# Оси Blender → Unity: (X, Y, Z) → (X, Z, Y). В Blender: X — вправо, Y — от изголовья к окну, Z — вверх.
+# Helpers for building low-poly models straight from Python — taken from "Without Tears".
+# Blender → Unity axes: (X, Y, Z) → (X, Z, Y). In Blender: X — right, Y — from the headboard to the window, Z — up.
 import bpy, bmesh, math, os
 from mathutils import Vector, Matrix
 
@@ -7,10 +7,10 @@ PROJECT = os.environ.get("SW_PROJECT", r"F:/Work KZ/Sleep well")
 TEX_DIR = os.path.join(PROJECT, "Assets", "_Project", "Textures")
 MODEL_DIR = os.path.join(PROJECT, "Assets", "_Project", "Models")
 
-# Материал → (текстура, сколько метров покрывает текстура при развёртке «по кубу», цвет для превью в Blender).
-# Имена совпадают с материалами Unity в Assets/_Project/Materials — при импорте они подставляются по имени.
-# Плотность текселей — 128 px/м: текстура 32 px покрывает 0.25 м, 64 px — 0.5 м. Ковёр и дверь натягиваются целиком.
-# Исключение — потолок (64 px/м): пятна протечек на 240 строках читаются, только когда они крупные.
+# Material → (texture, how many meters the texture covers with "cube" unwrapping, preview color in Blender).
+# The names match the Unity materials in Assets/_Project/Materials — on import they are matched by name.
+# Texel density is 128 px/m: a 32 px texture covers 0.25 m, 64 px — 0.5 m. The carpet and the door are stretched whole.
+# The exception is the ceiling (64 px/m): leak stains only read at 240 lines when they're large.
 MATS = {
     "Retro_Wallpaper": ("wallpaper", 0.5, (0.62, 0.66, 0.55)),
     "Retro_Ceiling": ("plaster", 1.0, (0.88, 0.87, 0.82)),
@@ -55,7 +55,7 @@ def get_mat(name):
     bsdf.inputs["Roughness"].default_value = 0.7
     if tex:
         path = os.path.join(TEX_DIR, tex + ".png")
-        if not os.path.exists(path):  # текстура нужна только для превью в Blender
+        if not os.path.exists(path):  # the texture is only needed for the Blender preview
             return m
         img = bpy.data.images.get(tex + ".png") or bpy.data.images.load(path, check_existing=True)
         node = nt.nodes.new("ShaderNodeTexImage")
@@ -91,7 +91,7 @@ def clear_collection(name):
 
 
 def rrect(cx, cy, hx, hy, r, seg=4, n_x=2, n_y=6):
-    """Скруглённый прямоугольник против часовой (вид сверху). Точки на длинных сторонах — чтобы свет по вершинам ложился ровнее."""
+    """A rounded rectangle, counterclockwise (top view). Points on the long sides so per-vertex light falls more evenly."""
     pts = []
     corners = [(hx - r, hy - r, 0), (-(hx - r), hy - r, 90), (-(hx - r), -(hy - r), 180), (hx - r, -(hy - r), 270)]
     for k, (ccx, ccy, a0) in enumerate(corners):
@@ -110,7 +110,7 @@ def rrect(cx, cy, hx, hy, r, seg=4, n_x=2, n_y=6):
 
 
 def rounded_path(points, radius, seg=4):
-    """Ломаная со скруглёнными углами (для труб и карнизов)."""
+    """A polyline with rounded corners (for pipes and curtain rods)."""
     pts = [Vector(p) for p in points]
     out = [pts[0]]
     for i in range(1, len(pts) - 1):
@@ -124,13 +124,13 @@ def rounded_path(points, radius, seg=4):
         p0, p1 = b - d0n * r, b + d1n * r
         for s in range(seg + 1):
             t = s / seg
-            out.append((p0 * (1 - t) + b * t) * (1 - t) + (b * (1 - t) + p1 * t) * t)  # квадратичная Безье
+            out.append((p0 * (1 - t) + b * t) * (1 - t) + (b * (1 - t) + p1 * t) * t)  # quadratic Bézier
     out.append(pts[-1])
     return out
 
 
 def densify(path, step):
-    """Добавляет точки на длинных прямых — свет по вершинам и дрожание выглядят лучше."""
+    """Adds points on long straight lines — per-vertex light and the jitter look better."""
     out = [Vector(path[0])]
     for p in path[1:]:
         p = Vector(p)
@@ -142,7 +142,7 @@ def densify(path, step):
 
 
 class Builder:
-    """Сетка одного объекта: грани с материалами, явные UV там, где нужно, остальное — развёртка по кубу."""
+    """The mesh of one object: faces with materials, explicit UVs where needed, cube unwrapping for the rest."""
 
     def __init__(self, name, coll):
         self.name, self.coll = name, coll
@@ -169,7 +169,7 @@ class Builder:
         return f
 
     def grid(self, origin, du, dv, us, vs, mat, skip=None, uvf=None):
-        """Плоская сетка origin + du·u + dv·v. Нормаль = du × dv. mat может быть функцией (u, v) → имя."""
+        """A flat grid origin + du·u + dv·v. Normal = du × dv. mat can be a function (u, v) → name."""
         origin, du, dv = Vector(origin), Vector(du), Vector(dv)
         rows = [[self.v(origin + du * u + dv * w) for u in us] for w in vs]
         for j in range(len(vs) - 1):
@@ -185,7 +185,7 @@ class Builder:
         return rows
 
     def loft(self, rings, mat, closed=True, uvf=None):
-        """Соединяет кольца по порядку. Нормаль = касательная кольца × направление к следующему кольцу."""
+        """Connects rings in order. Normal = ring tangent × direction to the next ring."""
         vrings = [[self.v(p) for p in ring] for ring in rings]
         n = len(rings[0])
         for j in range(len(vrings) - 1):
@@ -211,7 +211,7 @@ class Builder:
             R = Matrix.Rotation(rot_z, 3, 'Z')
             p = [pv + R @ (q - pv) for q in p]
         v = [self.v(q) for q in p]
-        # 0..3 низ (y0x0, y0x1, y1x0, y1x1), 4..7 верх
+        # 0..3 bottom (y0x0, y0x1, y1x0, y1x1), 4..7 top
         for quad in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
             self.face([v[i] for i in quad], mat)
 
@@ -244,7 +244,7 @@ class Builder:
         return vr
 
     def lathe(self, center, profile, mat, sides=10, scale=(1, 1)):
-        """Тело вращения вокруг вертикали. profile — [(r, z)] снизу вверх; r = 0 на концах — заглушка."""
+        """A body of revolution around the vertical. profile — [(r, z)] bottom to top; r = 0 at the ends — a cap."""
         cx, cy = center
         rings, caps = [], []
         for r, z in profile:
@@ -294,7 +294,7 @@ class Builder:
 
 
 def skin_object(name, coll, verts, edges, radii, mat, roots=(0,), subsurf=1):
-    """Конечности и тела по «скелету» из точек: модификатор Skin + подразделение, затем всё применяется."""
+    """Limbs and bodies from a "skeleton" of points: a Skin modifier + subdivision, then everything is applied."""
     me = bpy.data.meshes.new(name + "_skel")
     me.from_pydata([tuple(v) for v in verts], edges, [])
     ob = bpy.data.objects.new(name, me)

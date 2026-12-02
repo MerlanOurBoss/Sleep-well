@@ -3,28 +3,28 @@ using UnityEngine;
 
 namespace SleepWell
 {
-    // Недосып (ночь после ночи без сна): мерещится.
-    //   • Звуки — шаги через комнату, скрип шкафа, царапание под кроватью, шёпот за ухом. Звучат и с открытыми
-    //     глазами, хотя настоящий монстр есть только пока они закрыты, — и через ту же шину, что и он.
-    //   • Силуэт — открыл глаза, а в комнате стоит он. Миг — и пропал: исчезает сам, если моргнуть,
-    //     закрыть глаза или посмотреть на часы.
+    // Sleep deprivation (the night after a sleepless night): you start seeing and hearing things.
+    //   • Sounds — footsteps across the room, a wardrobe creak, scratching under the bed, a whisper behind the ear. They play even with open
+    //     eyes, though the real monster only exists while they're closed — and through the same bus as him.
+    //   • A silhouette — you open your eyes and he's standing in the room. A moment — and he's gone: vanishes by himself, or if you blink,
+    //     close your eyes or look at the clock.
     public class Hallucinations : MonoBehaviour
     {
         [SerializeField] NightController night;
         [SerializeField] HeadTurn head;
-        [Tooltip("Модель силуэта (та же, что у монстра), выключена")]
+        [Tooltip("The silhouette model (the same as the monster's), disabled")]
         [SerializeField] GameObject phantom;
-        [Tooltip("Где может стоять силуэт — точки ступней; все в кадре с подушки и не сливаются с тёмными углами")]
+        [Tooltip("Where the silhouette can stand — feet points; all in view from the pillow and not lost in dark corners")]
         [SerializeField] Vector3[] phantomSpots =
         {
-            new(0.15f, 0f, 1.85f),   // против окна — чёрный на лунном свете
-            new(-0.55f, 0f, 1.3f),   // слева, у изножья
-            new(0.75f, 0f, 1.55f),   // у шкафа, на краю окна
+            new(0.15f, 0f, 1.85f),   // against the window — black on moonlight
+            new(-0.55f, 0f, 1.3f),   // on the left, at the foot of the bed
+            new(0.75f, 0f, 1.55f),   // by the wardrobe, at the edge of the window
         };
-        [Tooltip("Куда смотрит силуэт — голова игрока на подушке")]
+        [Tooltip("Where the silhouette looks — the player's head on the pillow")]
         [SerializeField] Vector3 headPoint = new(0f, 0f, -1.4f);
 
-        // Откуда мерещатся звуки: от двери до окна, под кроватью, у шкафа, за ухом.
+        // Where phantom sounds come from: door to window, under the bed, by the wardrobe, behind the ear.
         static readonly Vector3 Door = new(-1.6f, 0.05f, 1.4f), Window = new(0.3f, 0.05f, 2.1f), RoomMid = new(0.9f, 0.05f, 1.5f),
             WardrobePos = new(1.6f, 1.0f, 0.7f), UnderBed = new(0.2f, 0.05f, -0.5f), BehindEar = new(-0.35f, 0.95f, -1.75f);
 
@@ -56,7 +56,7 @@ namespace SleepWell
             phantomCooldown = 15f;
         }
 
-        /// <summary>Показать силуэт в точке (ступни), лицом к подушке. Пропадёт сам, если моргнуть или посмотреть на часы.</summary>
+        /// <summary>Show the silhouette at a point (feet), facing the pillow. It disappears by itself, or if you blink or look at the clock.</summary>
         public void ShowPhantom(Vector3 at, float seconds)
         {
             if (phantom == null) return;
@@ -102,7 +102,7 @@ namespace SleepWell
             pool.Play(source, volume);
         }
 
-        // Несколько шагов через комнату — и тишина.
+        // A few steps across the room — and silence.
         IEnumerator Walk(Vector3 from, Vector3 to)
         {
             const int count = 4;

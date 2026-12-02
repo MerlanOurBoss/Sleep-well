@@ -1,13 +1,13 @@
-# Модели спальни «Спи спокойно» — по пайплайну gamedev:create-game-assets (см. Art/art-direction-brief.md).
-# Способ сборки взят из «Без слёз» (lib.py), сверх того:
-#   • единая плотность текселей 128 px/м (размеры — в lib.py, MATS);
-#   • мебель — коробки с фасками и сеткой ≤ 0.25 м (свет по вершинам ложится ровно, края ловят блик);
-#   • без граней, спрятанных внутри других (накладки не утоплены в основу);
-#   • дверь и створки шкафа — отдельные объекты с точкой на петлях;
-#   • больше деталей у камеры: одеяло с отворотом и толщиной, подушка-наволочка, будильник со светящимися стрелками.
-# Проверки геометрии — check_models.py, запекание и экспорт — bake_export.py.
-# Запуск в Blender (открывает пустую сцену):
-#   exec(open(r"<проект>/Art/blender/bedroom.py", encoding="utf-8").read())
+# Bedroom models for "Sleep Tight" — following the gamedev:create-game-assets pipeline (see Art/art-direction-brief.md).
+# The build approach comes from "Without Tears" (lib.py), plus:
+#   • a uniform texel density of 128 px/m (sizes are in lib.py, MATS);
+#   • furniture is bevelled boxes with a grid ≤ 0.25 m (per-vertex light falls evenly, edges catch highlights);
+#   • no faces hidden inside others (trims aren't sunk into the base);
+#   • the door and wardrobe doors are separate objects pivoted on their hinges;
+#   • more detail near the camera: a blanket with a fold and thickness, a pillow in a pillowcase, a clock with glowing hands.
+# Geometry checks — check_models.py, baking and export — bake_export.py.
+# Run in Blender (opens an empty scene):
+#   exec(open(r"<project>/Art/blender/bedroom.py", encoding="utf-8").read())
 import os, math, random
 
 exec(open(os.path.join(os.environ.get("SW_PROJECT", r"F:/Work KZ/Sleep well"), "Art", "blender", "lib.py"),
@@ -24,7 +24,7 @@ TMP = None
 
 
 def steps(a, b, step, cuts=()):
-    # не дальше b: в bedroom.py округление выводило сетку за край проёма
+    # not beyond b: in bedroom.py rounding pushed the grid past the edge of the opening
     vals = set(round(a + i * step, 4) for i in range(int((b - a) / step + 1e-6) + 1))
     vals.update(round(c, 4) for c in cuts if a <= c <= b)
     vals.add(round(b, 4))
@@ -48,7 +48,7 @@ def box_uv_bm(bm, size):
 
 
 def cbox(lo, hi, mat, r=0.012, rot_z=0.0, pivot=None, cell=CELL):
-    """Коробка с фаской r и гранями, нарезанными сеткой ≤ cell. Возвращает временный bmesh с UV."""
+    """A box with bevel r and faces cut by a grid ≤ cell. Returns a temporary bmesh with UVs."""
     lo, hi = Vector(lo), Vector(hi)
     size = hi - lo
     bm = bmesh.new()
@@ -75,7 +75,7 @@ def cbox(lo, hi, mat, r=0.012, rot_z=0.0, pivot=None, cell=CELL):
 
 
 class Asm:
-    """Один объект из частей: коробки с фасками, сетки Builder, тела по скелету. Точка привязки — origin."""
+    """One object from parts: bevelled boxes, Builder grids, skeleton bodies. The pivot is the origin."""
 
     def __init__(self, name, coll):
         self.name, self.coll, self.parts, self.mats = name, coll, [], []
@@ -86,7 +86,7 @@ class Asm:
         return self.mats.index(mat)
 
     def mesh(self, me):
-        # у эллипсоидов и тел по скелету UV-слой зовётся иначе — при склейке получились бы два слоя
+        # ellipsoids and skeleton bodies name their UV layer differently — joining would produce two layers
         while len(me.uv_layers) > 1:
             me.uv_layers.remove(me.uv_layers[1])
         if me.uv_layers:
@@ -141,7 +141,7 @@ class Asm:
 
 
 def surface(b, f, us, vs, mat, uvf=None):
-    """Изогнутая сетка: точка = f(u, v). Нормаль — ∂u × ∂v."""
+    """A curved grid: point = f(u, v). Normal — ∂u × ∂v."""
     rows = [[b.v(f(u, w)) for u in us] for w in vs]
     for j in range(len(vs) - 1):
         for i in range(len(us) - 1):
@@ -155,9 +155,9 @@ def lathe_ring(cx, cy, r, z, sides):
     return [V(cx + r * math.cos(2 * math.pi * k / sides), cy + r * math.sin(2 * math.pi * k / sides), z) for k in range(sides)]
 
 
-# ======================================================================== кровать (эталонный ассет)
+# ======================================================================== bed (the reference asset)
 def blanket_top(u, v):
-    """Пододеяльник поверх лежащего человека; по бокам и в ногах свисает почти отвесно."""
+    """A duvet over a lying person; at the sides and the foot it hangs almost vertically."""
     side = abs(u)
     x = u if side <= BED_X else math.copysign(BED_X + 0.025 + 0.04 * (side - BED_X), u)
     y = v if v <= BED_Y1 else BED_Y1 + 0.025 + 0.04 * (v - BED_Y1)
@@ -167,13 +167,13 @@ def blanket_top(u, v):
     legs = legs_on * 0.1 * sum(max(0.0, 1 - ((xb - s) / 0.12) ** 2) for s in (-0.11, 0.11))
     feet = math.exp(-((yb - 0.05) / 0.09) ** 2) * 0.11 * sum(math.exp(-((xb - s) / 0.075) ** 2) for s in (-0.1, 0.1))
     body = max(torso, legs, feet)
-    # складки: тянутся от бугров к краям, а не случайный шум
+    # folds: run from the bumps to the edges, not random noise
     pull = 0.018 * math.sin(xb * 18 + 2.0 * math.sin(yb * 3)) * smoothstep(0.15, 0.45, abs(xb)) \
         + 0.012 * math.sin(yb * 11 + xb * 4) * (1 - body / 0.16)
     z = MATTRESS + 0.03 + body + pull
     drop = max(side - BED_X, 0.0) + max(v - BED_Y1, 0.0)
     z -= min(drop, 0.34)
-    # край чуть волнится там, где свисает
+    # the edge ripples slightly where it hangs
     if drop > 0:
         z += 0.015 * math.sin((x + y) * 25) * smoothstep(0.0, 0.3, drop)
     return V(x, y, z)
@@ -189,8 +189,8 @@ def build_bed():
             a.build(lambda b, px=px, py=py, top=top: b.lathe((px, py), [(0.0, top), (0.032, top), (0.038, top + 0.03),
                                                                         (0.022, top + 0.06), (0.0, top + 0.075)],
                                                              "Retro_Wood", sides=8))
-        a.box(V(px - 0.022, BED_Y0, 0.24), V(px + 0.022, BED_Y1, 0.43), "Retro_Wood")       # царги
-    # изголовье и изножье — щиты с аркой сверху
+        a.box(V(px - 0.022, BED_Y0, 0.24), V(px + 0.022, BED_Y1, 0.43), "Retro_Wood")       # side rails
+    # headboard and footboard — panels with an arch on top
     for y0, y1, base, top in ((BED_Y0 - 0.045, BED_Y0 - 0.015, 0.43, 0.97), (BED_Y1 + 0.01, BED_Y1 + 0.04, 0.43, 0.64)):
         def panel(b, y0=y0, y1=y1, base=base, top=top):
             us = steps(-BED_X + 0.02, BED_X - 0.02, 0.12)
@@ -206,13 +206,13 @@ def build_bed():
     a.box(V(-BED_X, BED_Y0, 0.43), V(BED_X, BED_Y1, MATTRESS), "Retro_Linen", r=0.04)
     a.finish()
 
-    # подушка в наволочке: плоские углы, пухлая середина
+    # pillow in a pillowcase: flat corners, a plump middle
     a = Asm("Pillow", c)
     cx, cy, hx, hy, zc, th = 0.0, -1.66, 0.33, 0.19, 0.62, 0.075
     def pillow(b):
         def p(u, v, s):
             puff = (1 - abs(u) ** 4) * (1 - abs(v) ** 4)
-            dent = 0.35 * math.exp(-((u - 0.05) ** 2 + (v + 0.1) ** 2) / 0.18)   # вмятина от головы
+            dent = 0.35 * math.exp(-((u - 0.05) ** 2 + (v + 0.1) ** 2) / 0.18)   # the dent from the head
             return V(cx + u * hx * (1 + 0.04 * puff), cy + v * hy, zc + s * th * puff * (1 - (dent if s > 0 else 0)))
         us = steps(-1, 1, 0.2)
         surface(b, lambda u, v: p(u, v, 1), us, us, "Retro_Linen")
@@ -220,20 +220,20 @@ def build_bed():
     a.build(pillow)
     a.finish()
 
-    # одеяло: верх, толщина по свисающему краю, отворот пододеяльника у груди
+    # blanket: the top, thickness along the hanging edge, the duvet cover folded at the chest
     a = Asm("Blanket", c)
     def blanket(b):
         us = steps(-0.8, 0.8, 0.05, (-BED_X, BED_X))
         vs = steps(-1.22, 0.56, 0.06, (BED_Y1,))
         surface(b, blanket_top, us, vs, "Retro_Blanket")
-        # кромка: нижняя грань свисающего края, чтобы одеяло не было бумажным
+        # hem: the underside of the hanging edge, so the blanket isn't paper-thin
         edge = [blanket_top(u, vs[-1]) for u in us]
         surface(b, lambda u, w: blanket_top(u, vs[-1]) + V(0, -0.03 * w, -0.012 * w), list(reversed(us)), [0, 1], "Retro_Blanket")
         for sgn in (-1, 1):
             uu = sgn * us[-1]
             surface(b, lambda v, w, uu=uu: blanket_top(uu, v) + V(-sgn * 0.03 * w, 0, -0.012 * w),
                     vs if sgn > 0 else list(reversed(vs)), [0, 1], "Retro_Blanket")
-        # отворот: светлая полоса пододеяльника, загнутая на грудь
+        # fold: a light strip of the duvet cover turned down over the chest
         def fold(u, w):
             y = -1.22 - 0.12 * w
             base = blanket_top(u, -1.22)
@@ -244,7 +244,7 @@ def build_bed():
     a.finish()
 
 
-# ======================================================================== комната
+# ======================================================================== room
 def build_room():
     c = collection("Room")
     zs = steps(0, H, CELL, (WIN_Z0, WIN_Z1, DOOR_TOP))
@@ -277,7 +277,7 @@ def build_room():
     a.build(walls)
     a.finish()
 
-    # плинтусы и потолочный бордюр — с фаской
+    # skirting boards and the ceiling cornice — bevelled
     a = Asm("Trim", c)
     k, d = 0.08, 0.022
     for lo, hi in ((V(X0, Y0, 0), V(X1, Y0 + d, k)), (V(X0, Y1 - d, 0), V(X1, Y1, k)),
@@ -290,7 +290,7 @@ def build_room():
         a.box(lo, hi, "Retro_Ceiling", r=0.015)
     a.finish()
 
-    # окно: двойные рамы, как в панельках; стекло отдельно (без затенения)
+    # window: double frames, as in panel blocks; the glass is separate (no shading)
     a = Asm("WindowGlass", c)
     for gy in (Y1 + 0.03, Y1 + 0.1):
         a.build(lambda b, gy=gy: b.grid(V(0, gy, 0), V(1, 0, 0), V(0, 0, 1), steps(WIN_X0, WIN_X1, CELL), steps(WIN_Z0, WIN_Z1, CELL), "Retro_Window"))
@@ -305,12 +305,12 @@ def build_room():
                        (V(mx - 0.025, f0, WIN_Z0 + t), V(mx + 0.025, f1, WIN_Z1 - t)),
                        (V(WIN_X0 + t, f0, 1.68), V(mx - 0.025, f1, 1.73)), (V(mx + 0.025, f0, 1.68), V(WIN_X1 - t, f1, 1.73))):
             a.box(lo, hi, "Retro_Paint", r=0.006)
-    for hx in (mx - 0.06, mx + 0.06):                                        # шпингалеты
+    for hx in (mx - 0.06, mx + 0.06):                                        # window latches
         a.box(V(hx - 0.008, Y1 - 0.012, 1.25), V(hx + 0.008, Y1 + 0.005, 1.4), "Retro_Metal", r=0.003)
-    a.box(V(WIN_X0 - 0.1, Y1 - 0.22, WIN_Z0 - 0.045), V(WIN_X1 + 0.1, Y1 + 0.005, WIN_Z0), "Retro_Paint", r=0.012)  # подоконник
+    a.box(V(WIN_X0 - 0.1, Y1 - 0.22, WIN_Z0 - 0.045), V(WIN_X1 + 0.1, Y1 + 0.005, WIN_Z0), "Retro_Paint", r=0.012)  # windowsill
     a.finish()
 
-    # чугунная батарея: секции с округлыми рёбрами
+    # cast-iron radiator: sections with rounded ribs
     a = Asm("Radiator", c)
     for i in range(10):
         x = -0.24 + i * 0.095
@@ -323,23 +323,23 @@ def build_room():
     a.build(pipes)
     a.finish()
 
-    # шторы: собраны на кольцах сверху, складки к низу шире; обе висят одинаково.
-    # Карниз вынесен на кронштейнах перед подоконником (он выступает на 0.22 м), чтобы ткань его не пересекала.
+    # curtains: gathered on rings at the top, the folds widen toward the bottom; both hang the same way.
+    # The rod sits on brackets in front of the windowsill (it sticks out 0.22 m) so the fabric doesn't cross it.
     a = Asm("Curtains", c)
     rod_y = Y1 - 0.3
     def curtains(b):
         b.tube([V(-1.1, rod_y, 2.32), V(1.5, rod_y, 2.32)], 0.014, "Retro_Wood", sides=8)
-        for bx in (-1.08, 1.48):                                            # кронштейны от стены
+        for bx in (-1.08, 1.48):                                            # wall brackets
             b.tube([V(bx, Y1, 2.32), V(bx, rod_y, 2.32)], 0.008, "Retro_Metal", sides=4)
         for xa, xb, seed in ((-1.05, -0.3, 0.0), (0.7, 1.45, 1.7)):
             def curtain(u, z, xa=xa, xb=xb, seed=seed):
                 x = xa + (xb - xa) * u
-                depth = 0.03 + 0.03 * (1 - smoothstep(0.9, 2.3, z))      # не больше 0.06 — до подоконника 2 см
+                depth = 0.03 + 0.03 * (1 - smoothstep(0.9, 2.3, z))      # no more than 0.06 — 2 cm short of the windowsill
                 y = rod_y + depth * math.sin(u * 18 + seed)
                 return V(x, y, z)
             surface(b, curtain, steps(0, 1, 1 / 18), steps(0.82, 2.3, 0.15), "Retro_Curtain")
             surface(b, lambda u, z, f=curtain: f(1 - u, z) + V(0, 0.004, 0), steps(0, 1, 1 / 18), steps(0.82, 2.3, 0.15), "Retro_Curtain")
-        for i in range(16):                                                # кольца на карнизе
+        for i in range(16):                                                # rings on the rod
             x = -1.0 + i * 0.16
             if -0.3 < x < 0.7:
                 continue
@@ -347,7 +347,7 @@ def build_room():
     a.build(curtains)
     a.finish()
 
-    # дверь: полотно отдельно, точка — на петлях (можно открыть в Unity)
+    # door: the leaf is separate, pivoted on the hinges (can be opened in Unity)
     w = DOOR_Y1 - DOOR_Y0 - 0.02
     hinge = V(X0 - 0.04, DOOR_Y0 + 0.01, 0)
     a = Asm("Door", c)
@@ -356,16 +356,16 @@ def build_room():
     def slab(b):
         b.box(V(dx0, DOOR_Y0 + 0.01, 0.015), V(dx1, DOOR_Y1 - 0.01, DOOR_TOP - 0.01), "Retro_Door")
     a.build(slab, uv_override=door_uv)
-    for z0, z1 in ((0.2, 0.95), (1.15, 1.9)):                              # накладки филёнок — снаружи полотна
+    for z0, z1 in ((0.2, 0.95), (1.15, 1.9)):                              # panel trims — on the outside of the leaf
         y0, y1, k = DOOR_Y0 + 0.09, DOOR_Y1 - 0.09, 0.025
         for lo, hi in ((V(dx1, y0, z0), V(dx1 + 0.01, y1, z0 + k)), (V(dx1, y0, z1 - k), V(dx1 + 0.01, y1, z1)),
                        (V(dx1, y0, z0 + k), V(dx1 + 0.01, y0 + k, z1 - k)), (V(dx1, y1 - k, z0 + k), V(dx1 + 0.01, y1, z1 - k))):
             a.build(lambda b, lo=lo, hi=hi: b.box(lo, hi, "Retro_Door"), uv_override=door_uv)
     hy = DOOR_Y1 - 0.12
-    a.box(V(dx1, hy - 0.025, 0.9), V(dx1 + 0.012, hy + 0.025, 1.12), "Retro_Metal", r=0.004)   # накладка
+    a.box(V(dx1, hy - 0.025, 0.9), V(dx1 + 0.012, hy + 0.025, 1.12), "Retro_Metal", r=0.004)   # escutcheon plate
     a.box(V(dx1 + 0.012, hy - 0.012, 0.995), V(dx1 + 0.055, hy + 0.012, 1.015), "Retro_Metal", r=0.004)
-    a.box(V(dx1 + 0.045, hy - 0.14, 0.995), V(dx1 + 0.06, hy + 0.012, 1.015), "Retro_Metal", r=0.005)  # ручка-рычаг
-    a.box(V(dx1 + 0.012, hy - 0.006, 0.93), V(dx1 + 0.014, hy + 0.006, 0.96), "Retro_Dark", r=0.0)    # скважина
+    a.box(V(dx1 + 0.045, hy - 0.14, 0.995), V(dx1 + 0.06, hy + 0.012, 1.015), "Retro_Metal", r=0.005)  # lever handle
+    a.box(V(dx1 + 0.012, hy - 0.006, 0.93), V(dx1 + 0.014, hy + 0.006, 0.96), "Retro_Dark", r=0.0)    # keyhole
     a.finish(origin=hinge)
 
     a = Asm("DoorCasing", c)
@@ -373,7 +373,7 @@ def build_room():
     for lo, hi in ((V(e0, DOOR_Y0 - 0.07, 0), V(e1, DOOR_Y0, DOOR_TOP)), (V(e0, DOOR_Y1, 0), V(e1, DOOR_Y1 + 0.07, DOOR_TOP)),
                    (V(e0, DOOR_Y0 - 0.07, DOOR_TOP), V(e1, DOOR_Y1 + 0.07, DOOR_TOP + 0.07))):
         a.box(lo, hi, "Retro_Paint", r=0.006)
-    a.box(V(X0, DOOR_Y1 + 0.16, 1.02), V(X0 + 0.02, DOOR_Y1 + 0.24, 1.1), "Retro_Paint", r=0.006)  # выключатель
+    a.box(V(X0, DOOR_Y1 + 0.16, 1.02), V(X0 + 0.02, DOOR_Y1 + 0.24, 1.1), "Retro_Paint", r=0.006)  # light switch
     a.finish()
 
     a = Asm("Corridor", c)
@@ -383,7 +383,7 @@ def build_room():
     a.build(corridor)
     a.finish()
 
-    # абажур с бахромой
+    # lampshade with a fringe
     a = Asm("Lamp", c)
     lx, ly = 0.0, 0.3
     shade = [(0.28, 2.05), (0.25, 2.13), (0.16, 2.24), (0.05, 2.3), (0.0, 2.32)]
@@ -392,7 +392,7 @@ def build_room():
         b.lathe((lx, ly), shade, "Retro_Paint", sides=16)
         inner = [(r * 0.97, z - 0.005) for r, z in reversed(shade[:-1])]
         b.loft([lathe_ring(lx, ly, r, z, 16) for r, z in inner], "Retro_Paint")
-        for k in range(24):                                                 # бахрома
+        for k in range(24):                                                 # fringe
             ang = 2 * math.pi * k / 24
             p = V(lx + 0.285 * math.cos(ang), ly + 0.285 * math.sin(ang), 2.05)
             b.tube([p, p + V(0, 0, -0.07)], 0.006, "Retro_Curtain", sides=3)
@@ -400,7 +400,7 @@ def build_room():
     a.obj(ellipsoid("bulb", TMP, V(lx, ly, 2.19), (0.04, 0.04, 0.055), "Retro_Paint", segments=8, rings=5))
     a.finish()
 
-    # ковёр на стене: чуть провисает, с бахромой снизу
+    # carpet on the wall: sags slightly, with a fringe at the bottom
     a = Asm("WallCarpet", c)
     cy0, cy1, cz0, cz1 = -1.1, 0.6, 0.75, 2.05
     def carpet(b):
@@ -414,13 +414,13 @@ def build_room():
     a.finish()
 
 
-# ======================================================================== шкаф-шифоньер
+# ======================================================================== wardrobe
 def wardrobe_door(c, name, y0, y1, hinge_y, angle, handle_y):
     a = Asm(name, c)
     x0, x1 = 1.39, 1.418
     piv = V(1.404, hinge_y, 0)
     a.box(V(x0, y0, 0.16), V(x1, y1, 2.03), "Retro_Wood", r=0.008, rot_z=angle, pivot=piv)
-    for zz0, zz1 in ((0.3, 1.0), (1.15, 1.9)):                              # накладки поверх полотна
+    for zz0, zz1 in ((0.3, 1.0), (1.15, 1.9)):                              # trims on top of the leaf
         k, ya, yb = 0.025, y0 + 0.07, y1 - 0.07
         for lo, hi in ((V(x0 - 0.01, ya, zz0), V(x0, yb, zz0 + k)), (V(x0 - 0.01, ya, zz1 - k), V(x0, yb, zz1)),
                        (V(x0 - 0.01, ya, zz0 + k), V(x0, ya + k, zz1 - k)), (V(x0 - 0.01, yb - k, zz0 + k), V(x0, yb, zz1 - k))):
@@ -432,18 +432,18 @@ def wardrobe_door(c, name, y0, y1, hinge_y, angle, handle_y):
 def build_wardrobe():
     c = collection("Wardrobe")
     a = Asm("WardrobeBody", c)
-    # корпус открыт спереди: боковины, крыша, дно, задник — внутри темно
+    # the body is open at the front: sides, top, bottom, back — dark inside
     a.box(V(1.42, 0.1, 0.1), V(2.0, 0.12, 2.05), "Retro_Wood", r=0.006)
     a.box(V(1.42, 1.28, 0.1), V(2.0, 1.3, 2.05), "Retro_Wood", r=0.006)
     a.box(V(1.42, 0.12, 2.03), V(2.0, 1.28, 2.05), "Retro_Wood", r=0.0)
     a.box(V(1.42, 0.12, 0.1), V(2.0, 1.28, 0.16), "Retro_Wood", r=0.0)
     a.build(lambda b: b.grid(V(1.98, 0, 0), V(0, -1, 0), V(0, 0, 1), steps(-1.28, -0.12, CELL), steps(0.16, 2.03, CELL), "Retro_Dark"))
-    a.box(V(1.4, 0.08, 0), V(2.0, 1.32, 0.1), "Retro_Wood", r=0.01)                       # цоколь
-    a.box(V(1.37, 0.05, 2.05), V(2.0, 1.35, 2.1), "Retro_Wood", r=0.012)                   # карниз в два уступа
+    a.box(V(1.4, 0.08, 0), V(2.0, 1.32, 0.1), "Retro_Wood", r=0.01)                       # plinth
+    a.box(V(1.37, 0.05, 2.05), V(2.0, 1.35, 2.1), "Retro_Wood", r=0.012)                   # two-step cornice
     a.box(V(1.39, 0.07, 2.1), V(2.0, 1.33, 2.14), "Retro_Wood", r=0.012)
-    a.build(lambda b: b.tube([V(1.75, 0.15, 1.85), V(1.75, 1.25, 1.85)], 0.012, "Retro_Metal", sides=6))  # штанга
+    a.build(lambda b: b.tube([V(1.75, 0.15, 1.85), V(1.75, 1.25, 1.85)], 0.012, "Retro_Metal", sides=6))  # hanging rail
     a.finish()
-    # пальто на плечиках в глубине — видно в щель
+    # a coat on a hanger deep inside — visible through the gap
     a = Asm("WardrobeCoat", c)
     a.build(lambda b: b.tube([V(1.75, 0.38, 1.85), V(1.75, 0.38, 1.79)], 0.004, "Retro_Metal", sides=3))
     a.obj(ellipsoid("coat", TMP, V(1.75, 0.38, 1.45), (0.12, 0.22, 0.36), "Retro_Clothes", segments=8, rings=6, lumps=0.12, seed=21))
@@ -452,7 +452,7 @@ def build_wardrobe():
     wardrobe_door(c, "WardrobeDoorLeft", 0.11, 0.69, 0.11, math.radians(24), 0.65)
 
 
-# ======================================================================== тумбочка, будильник, стакан, книга
+# ======================================================================== nightstand, clock, glass, book
 def build_nightstand():
     c = collection("Nightstand")
     x0, x1, y0, y1 = 0.63, 1.07, -1.82, -1.38
@@ -461,24 +461,24 @@ def build_nightstand():
         for yy in (y0 + 0.04, y1 - 0.04):
             a.build(lambda b, xx=xx, yy=yy: b.lathe((xx, yy), [(0.0, 0.0), (0.014, 0.0), (0.02, 0.1), (0.0, 0.1)], "Retro_Wood", sides=6))
     a.box(V(x0, y0, 0.1), V(x1, y1, 0.6), "Retro_Wood", r=0.01)
-    a.box(V(x0 - 0.015, y0 + 0.03, 0.43), V(x0, y1 - 0.03, 0.57), "Retro_Wood", r=0.005)     # ящик
-    a.build(lambda b: b.grid(V(x0 - 0.001, 0, 0), V(0, -1, 0), V(0, 0, 1), [-y1 + 0.03, -y0 - 0.03], [0.14, 0.4], "Retro_Dark"))  # ниша
+    a.box(V(x0 - 0.015, y0 + 0.03, 0.43), V(x0, y1 - 0.03, 0.57), "Retro_Wood", r=0.005)     # drawer
+    a.build(lambda b: b.grid(V(x0 - 0.001, 0, 0), V(0, -1, 0), V(0, 0, 1), [-y1 + 0.03, -y0 - 0.03], [0.14, 0.4], "Retro_Dark"))  # shelf niche
     a.finish()
-    # ручка ящика повёрнута к кровати — проще задать отдельно
+    # the drawer handle faces the bed — easier to set separately
     a = Asm("NightstandKnob", c)
     def knob(b):
         b.tube([V(x0 - 0.015, -1.6, 0.5), V(x0 - 0.04, -1.6, 0.5)], 0.012, "Retro_Metal", sides=6)
     a.build(knob)
     a.finish()
 
-    # электронные часы «Электроника»: коробочка лицом к кровати, табло — тёмное стекло.
-    # Цифры рисует DigitalClock в Unity (семисегментные), чтобы время шло. Центр табло — (0.795, −1.61, 0.645),
-    # его же ставит BedroomSceneBuilder (в Unity — (0.795, 0.645, −1.61)).
+    # an "Elektronika" digital clock: a little box facing the bed, the display is dark glass.
+    # The digits are drawn by DigitalClock in Unity (seven-segment) so the time runs. The display center is (0.795, −1.61, 0.645),
+    # BedroomSceneBuilder uses the same (in Unity — (0.795, 0.645, −1.61)).
     a = Asm("Clock", c)
     a.box(V(0.80, -1.71, 0.60), V(0.93, -1.51, 0.69), "Retro_Plastic", r=0.008)
-    a.box(V(0.81, -1.70, 0.585), V(0.92, -1.52, 0.60), "Retro_Plastic", r=0.004)          # подставка
-    a.box(V(0.795, -1.695, 0.612), V(0.80, -1.525, 0.678), "Retro_Dark", r=0.0)            # табло
-    for k, y in enumerate((-1.66, -1.62, -1.58)):                                           # кнопки сверху
+    a.box(V(0.81, -1.70, 0.585), V(0.92, -1.52, 0.60), "Retro_Plastic", r=0.004)          # stand
+    a.box(V(0.795, -1.695, 0.612), V(0.80, -1.525, 0.678), "Retro_Dark", r=0.0)            # display
+    for k, y in enumerate((-1.66, -1.62, -1.58)):                                           # buttons on top
         a.box(V(0.85, y - 0.01, 0.69), V(0.87, y + 0.01, 0.697), "Retro_Metal", r=0.002)
     a.finish()
 
@@ -486,17 +486,17 @@ def build_nightstand():
     a.build(lambda b: b.lathe((0.97, -1.45), [(0.0, 0.6), (0.032, 0.6), (0.038, 0.72), (0.0, 0.72)], "Retro_Window", sides=10))
     a.finish()
     a = Asm("Book", c)
-    a.box(V(0.94, -1.8, 0.6), V(1.05, -1.6, 0.63), "Retro_Clothes", r=0.004, rot_z=math.radians(-6))  # в стороне от часов
+    a.box(V(0.94, -1.8, 0.6), V(1.05, -1.6, 0.63), "Retro_Clothes", r=0.004, rot_z=math.radians(-6))  # off to the side of the clock
     a.finish()
 
 
-# ======================================================================== половик, венский стул с пальто
+# ======================================================================== rug, bentwood chair with a coat
 def build_props():
     c = collection("Props")
     a = Asm("Rug", c)
     def rug(b):
         b.grid(V(0, 0, 0.006), V(1, 0, 0), V(0, 1, 0), steps(0.6, 1.3, 0.175), steps(-1.0, 0.2, CELL), "Retro_Rug")
-        for y, sgn in ((-1.0, -1), (0.2, 1)):                               # бахрома на торцах
+        for y, sgn in ((-1.0, -1), (0.2, 1)):                               # fringe at the ends
             for i in range(10):
                 x = 0.63 + i * 0.07
                 b.box(V(x - 0.006, min(y, y + sgn * 0.04), 0.001), V(x + 0.006, max(y, y + sgn * 0.04), 0.004), "Retro_Rug")
@@ -509,21 +509,21 @@ def build_props():
     a = Asm("Chair", c)
     def chair(b):
         ring = [P(0.2 * math.cos(2 * math.pi * k / 16), 0.2 * math.sin(2 * math.pi * k / 16), 0.46) for k in range(16)]
-        b.tube(ring + [ring[0]], 0.016, "Retro_Wood", sides=6, caps=(False, False))   # обод сиденья
+        b.tube(ring + [ring[0]], 0.016, "Retro_Wood", sides=6, caps=(False, False))   # seat rim
         seat = [P(0.19 * math.cos(2 * math.pi * k / 16), 0.19 * math.sin(2 * math.pi * k / 16), 0.47) for k in range(16)]
         b.fan([b.v(p) for p in seat], P(0, 0, 0.475), "Retro_Wood")
-        for sx, sy in ((-1, 1), (1, 1)):                                    # передние ножки чуть врозь
+        for sx, sy in ((-1, 1), (1, 1)):                                    # front legs slightly splayed
             b.tube([P(sx * 0.14, sy * 0.13, 0.46), P(sx * 0.17, sy * 0.17, 0.0)], 0.016, "Retro_Wood", sides=6)
-        for sx in (-1, 1):                                                  # задние ножки идут в гнутую спинку
+        for sx in (-1, 1):                                                  # back legs run into the bent backrest
             b.tube(densify(rounded_path([P(sx * 0.18, -0.22, 0.0), P(sx * 0.15, -0.15, 0.46), P(sx * 0.16, -0.2, 0.92),
                                          P(0.0, -0.24, 1.0)], 0.12), 0.08), 0.016, "Retro_Wood", sides=6)
         b.tube(densify([P(-0.15, -0.17, 0.62), P(0.0, -0.2, 0.6), P(0.15, -0.17, 0.62)], 0.08), 0.012, "Retro_Wood", sides=6)
         ring2 = [P(0.15 * math.cos(2 * math.pi * k / 14), 0.15 * math.sin(2 * math.pi * k / 14), 0.2) for k in range(14)]
-        b.tube(ring2 + [ring2[0]], 0.01, "Retro_Wood", sides=5, caps=(False, False))   # царга между ножками
+        b.tube(ring2 + [ring2[0]], 0.01, "Retro_Wood", sides=5, caps=(False, False))   # ring between the legs
     a.build(chair)
     a.finish()
 
-    # пальто с капюшоном горбится на спинке, рукав свисает до пола — силуэт сидящего
+    # a hooded coat hunches on the backrest, a sleeve hangs to the floor — the silhouette of someone sitting
     a = Asm("Coat", c)
     a.obj(ellipsoid("s", TMP, P(0, -0.2, 0.97), (0.26, 0.11, 0.12), "Retro_Clothes", segments=12, rings=6, rot=R, lumps=0.12, seed=11))
     a.obj(ellipsoid("b", TMP, P(0, -0.17, 0.72), (0.24, 0.14, 0.27), "Retro_Clothes", segments=12, rings=7, rot=R, lumps=0.1, seed=12))
@@ -537,7 +537,7 @@ def build_props():
     a.finish()
 
 
-# ======================================================================== нога
+# ======================================================================== leg
 def build_leg():
     c = collection("PlayerLeg")
     chain = [((0.28, -0.42, 0.64), 0.075), ((0.42, -0.24, 0.65), 0.065), ((0.52, -0.1, 0.65), 0.05),
@@ -550,10 +550,10 @@ def build_leg():
     me = ob.data
     for v in me.vertices:
         v.co -= V(0.28, -0.42, 0.64)
-    ob.location = V(0.28, -0.42, 0.64)                                      # точка — у бедра
+    ob.location = V(0.28, -0.42, 0.64)                                      # pivot — at the hip
 
 
-# ======================================================================== существо (личность из «Без слёз», чуть детальнее)
+# ======================================================================== the creature (the character from "Without Tears", a bit more detailed)
 def creature(name, c, pelvis_co, legs, spine, arms, head):
     verts, edges, radii = [], [], []
     def add(co, r, parent=None):
@@ -583,7 +583,7 @@ def creature(name, c, pelvis_co, legs, spine, arms, head):
             mid = add((sx * m[0], m[1], m[2]), 0.011, wr)
             tip = add((sx * t[0], t[1], t[2]), 0.006, mid)
     body = skin_object(name, c, verts, edges, radii, "Retro_Creature", roots=(pelvis,))
-    decimate(body, 3600)                                                    # бюджет из брифа: ≤ 4000 треугольников
+    decimate(body, 3600)                                                    # budget from the brief: ≤ 4000 triangles
     ellipsoid(name + "Head", c, V(*head[0]), (0.08, 0.1, 0.15), "Retro_Creature", segments=10, rings=7, rot=head[1])
 
 
